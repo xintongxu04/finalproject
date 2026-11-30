@@ -58,7 +58,7 @@
       <h1>Project proposal</h1>
 
       <p class="author">Xintong Xu</p>
-      <p class="date">2026-11-18</p>
+      <p class="date">2026-11-30</p>
 
       <small class="dont-index">Source: <a href="https://github.com/xintongxu04/finalproject/blob/HEAD/vignettes/proposal.qmd" class="external-link"><code>vignettes/proposal.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
@@ -74,18 +74,30 @@
 <section class="level2"><h2 id="bmi-and-blood-pressure">BMI and blood pressure<a class="anchor" aria-label="anchor" href="#bmi-and-blood-pressure"></a>
 </h2>
 <p>My first question is: <strong>Among adults aged 40 and older, how is BMI associated with systolic blood pressure?</strong></p>
+<p>An earlier NHANES study found that higher BMI was associated with hypertension, and that the association varied by age <span class="citation" data-cites="Chirinos2009">(<a href="#ref-Chirinos2009" role="doc-biblioref">Chirinos et al. 2009</a>)</span>. This motivates my focus on adults aged 40 and older, using systolic blood pressure as a continuous outcome.</p>
 <p>I will use <code>NHANESraw</code> from the <a href="https://cran.r-project.org/web/packages/NHANES/NHANES.pdf" class="external-link">NHANES R package</a>, which contains data from 2009–2012. Each observation represents one participant. BMI will be a continuous exposure, and average systolic blood pressure (<code>BPSysAve</code>, in mmHg) will be the outcome.</p>
 <p>I will start with summary statistics and a scatterplot, then use survey-weighted linear regression to account for the NHANES sampling design. I plan to adjust for age, sex, race/ethnicity, education, income-to-poverty ratio, and survey cycle. These variables capture demographic, social, and time differences that may relate to both BMI and blood pressure. I will report the estimated difference in blood pressure for a 5-unit increase in BMI, with a 95% confidence interval.</p>
 <p>I will summarize missing values and initially analyze participants with complete information. I will also check how excluding participants with missing income affects the results. The data are cross-sectional, so the analysis cannot show that BMI causes changes in blood pressure.</p>
 </section><section class="level2"><h2 id="foodborne-outbreak-setting-and-size">Foodborne outbreak setting and size<a class="anchor" aria-label="anchor" href="#foodborne-outbreak-setting-and-size"></a>
 </h2>
 <p>My second question is: <strong>Among reported foodborne outbreaks, does the number of illnesses differ between restaurant and private-home food-preparation settings?</strong></p>
+<p>A CDC surveillance report found that average outbreak size differed across food-preparation settings <span class="citation" data-cites="DeweyMattia2018">(<a href="#ref-DeweyMattia2018" role="doc-biblioref">Dewey-Mattia et al. 2018</a>)</span>. I will examine this pattern over a longer period, focusing on restaurants and private homes.</p>
 <p>I will use the <a href="https://www.cdc.gov/nors/data/" class="external-link">CDC outbreak data</a> provided in the package as <code>waterborne</code>. Each observation represents one outbreak. I will select foodborne outbreaks from 2009–2023 reported in a single US state or DC. Setting will be a categorical exposure, with private homes as the reference; the outcome will be the reported illness count. I will exclude other settings and records with missing, unknown, or mixed restaurant/home settings, and document these exclusions.</p>
 <p>I will compare the distribution of outbreak sizes using tables and plots. I plan to use quasi-Poisson regression, adjusting for year, season, and state to account for differences over time and across locations. I will also examine whether adjusting for pathogen type changes the comparison among outbreaks with that information available.</p>
 <p>Reporting may differ by setting, and these data do not include the total number of people exposed. Therefore, larger reported outbreaks would not necessarily mean a higher individual risk of illness.</p>
 </section><section class="level2"><h2 id="final-project">Final project<a class="anchor" aria-label="anchor" href="#final-project"></a>
 </h2>
 <p>I will write one vignette for each dataset, documenting its source and cleaning steps, descriptive statistics, analysis, findings, and limitations. I will also write reusable R functions for data preparation and summaries, check that the package builds correctly, and publish the vignettes on my pkgdown site, <strong>BST260 final project</strong>. I will confirm any required approval for the NHANES question with the teaching team.</p>
+</section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-Chirinos2009" class="csl-entry" role="listitem">
+Chirinos, Julio A., Stanley S. Franklin, Raymond R. Townsend, and Leopoldo Raij. 2009. <span>“Body Mass Index and Hypertension Hemodynamic Subtypes in the Adult <span>US</span> Population.”</span> <em>Archives of Internal Medicine</em> 169 (6): 580–86. <a href="https://doi.org/10.1001/archinternmed.2008.611" class="external-link">https://doi.org/10.1001/archinternmed.2008.611</a>.
+</div>
+<div id="ref-DeweyMattia2018" class="csl-entry" role="listitem">
+Dewey-Mattia, Daniel, Karunya Manikonda, Aron J. Hall, Matthew E. Wise, and Samuel J. Crowe. 2018. <span>“Surveillance for Foodborne Disease Outbreaks - <span>United States</span>, 2009–2015.”</span> <em>MMWR Surveillance Summaries</em> 67 (10): 1–11. <a href="https://doi.org/10.15585/mmwr.ss6710a1" class="external-link">https://doi.org/10.15585/mmwr.ss6710a1</a>.
+</div>
+</div>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

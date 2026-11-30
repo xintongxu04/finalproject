@@ -11,6 +11,11 @@ foodborne outbreaks. I will present these as two separate analyses.
 My first question is: **Among adults aged 40 and older, how is BMI
 associated with systolic blood pressure?**
 
+An earlier NHANES study found that higher BMI was associated with
+hypertension, and that the association varied by age ([Chirinos et al.
+2009](#ref-Chirinos2009)). This motivates my focus on adults aged 40 and
+older, using systolic blood pressure as a continuous outcome.
+
 I will use `NHANESraw` from the [NHANES R
 package](https://cran.r-project.org/web/packages/NHANES/NHANES.pdf),
 which contains data from 2009–2012. Each observation represents one
@@ -35,6 +40,11 @@ analysis cannot show that BMI causes changes in blood pressure.
 My second question is: **Among reported foodborne outbreaks, does the
 number of illnesses differ between restaurant and private-home
 food-preparation settings?**
+
+A CDC surveillance report found that average outbreak size differed
+across food-preparation settings ([Dewey-Mattia et al.
+2018](#ref-DeweyMattia2018)). I will examine this pattern over a longer
+period, focusing on restaurants and private homes.
 
 I will use the [CDC outbreak data](https://www.cdc.gov/nors/data/)
 provided in the package as `waterborne`. Each observation represents one
@@ -62,3 +72,15 @@ limitations. I will also write reusable R functions for data preparation
 and summaries, check that the package builds correctly, and publish the
 vignettes on my pkgdown site, **BST260 final project**. I will confirm
 any required approval for the NHANES question with the teaching team.
+
+## References
+
+Chirinos, Julio A., Stanley S. Franklin, Raymond R. Townsend, and
+Leopoldo Raij. 2009. “Body Mass Index and Hypertension Hemodynamic
+Subtypes in the Adult US Population.” *Archives of Internal Medicine*
+169 (6): 580–86. <https://doi.org/10.1001/archinternmed.2008.611>.
+
+Dewey-Mattia, Daniel, Karunya Manikonda, Aron J. Hall, Matthew E. Wise,
+and Samuel J. Crowe. 2018. “Surveillance for Foodborne Disease
+Outbreaks - United States, 2009–2015.” *MMWR Surveillance Summaries* 67
+(10): 1–11. <https://doi.org/10.15585/mmwr.ss6710a1>.

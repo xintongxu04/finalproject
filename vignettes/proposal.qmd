@@ -1,8 +1,9 @@
 ---
 title: "Project proposal"
 author: "Xintong Xu"
-date: 2026-11-18
+date: 2026-11-30
 format: html
+bibliography: refs.bib
 ---
 
 **To: BST260 Teaching Team, Fall 2026**
@@ -15,6 +16,10 @@ outbreaks. I will present these as two separate analyses.
 
 My first question is: **Among adults aged 40 and older, how is BMI associated
 with systolic blood pressure?**
+
+An earlier NHANES study found that higher BMI was associated with hypertension,
+and that the association varied by age [@Chirinos2009]. This motivates my focus
+on adults aged 40 and older, using systolic blood pressure as a continuous outcome.
 
 I will use `NHANESraw` from the [NHANES R package](https://cran.r-project.org/web/packages/NHANES/NHANES.pdf),
 which contains data from 2009–2012. Each observation represents one participant.
@@ -37,6 +42,10 @@ that BMI causes changes in blood pressure.
 
 My second question is: **Among reported foodborne outbreaks, does the number
 of illnesses differ between restaurant and private-home food-preparation settings?**
+
+A CDC surveillance report found that average outbreak size differed across
+food-preparation settings [@DeweyMattia2018]. I will examine this pattern over
+a longer period, focusing on restaurants and private homes.
 
 I will use the [CDC outbreak data](https://www.cdc.gov/nors/data/) provided in
 the package as `waterborne`. Each observation represents one outbreak. I will
@@ -63,3 +72,8 @@ write reusable R functions for data preparation and summaries, check that the
 package builds correctly, and publish the vignettes on my pkgdown site,
 **BST260 final project**. I will confirm any required approval for the NHANES
 question with the teaching team.
+
+## References
+
+::: {#refs}
+:::

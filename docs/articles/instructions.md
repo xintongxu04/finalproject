@@ -29,7 +29,7 @@
   `# finalproject`
 - Install `pkgdown` package in your R
 - In the finalproject folder, run
-  [`pkgdown::build_site()`](https://pkgdown.r-lib.org/reference/build_site.html)
+  [`pkgdown::build_site()`](https://rdrr.io/pkg/pkgdown/man/build_site.html)
 - Visit `https://[username].github.io/finalproject` to verify that your
   GitHub pages site is live.
 - Install your new package into your version of R:

@@ -27,7 +27,7 @@ Once you have forked the bst260project-template, you must
 
 ## General principles
 
-- You must write a project_plan.qmd that includes
+- You must write a proposal.qmd that includes
 
   - A one-sentence research question, naming one exposure (or a small
     cluster of related exposures) and one outcome. “How does maternal
@@ -60,7 +60,9 @@ projects might take.
 
 ### CDC food/waterborne illness data
 
-There are many avenues to explore.
+There are many avenues to explore. Here’s how to cite ([Collier et al.
+2021](#ref-Collier2021)) a reference. Here’s another reference ([Adam et
+al. 2016](#ref-Adam2016)).
 
 - Data science considerations
   - The data are provided as a list, and there are different numbers of
@@ -174,3 +176,13 @@ approval. Must demonstrate clear analytical approach and feasibility.
 ## Images for GitHub pages setup
 
 ![](showpages1.jpg)![](showpages2.jpg)
+
+Adam, E. A., J. S. Yoder, L. H. Gould, M. C. Hlavsa, and J. W. Gargano.
+2016. “Giardiasis Outbreaks in the United States, 1971-2011.”
+*Epidemiology and Infection* (England) 144 (13): 2790–801.
+<https://doi.org/10.1017/S0950268815003040>.
+
+Collier, Sarah A., Li Deng, Elizabeth A. Adam, et al. 2021. “Estimate of
+Burden and Direct Healthcare Cost of Infectious Waterborne Disease in
+the United States.” *Emerging Infectious Diseases* (United States) 27
+(1): 140–49. <https://doi.org/10.3201/eid2701.190676>.

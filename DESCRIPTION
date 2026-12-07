@@ -1,6 +1,6 @@
 Package: finalproject
 Title: BST260 final project
-Version: 0.0.2
+Version: 0.0.5
 Authors@R:
     person(given = "Xintong",
            family = "Xu",

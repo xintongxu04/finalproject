@@ -35,9 +35,7 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/instructions.html">Instructions for BST260 projects, 2026</a></li>
-    <li><a class="dropdown-item" href="articles/proposal.html">Project proposal</a></li>
-    <li><a class="dropdown-item" href="articles/stubs.html">Stubs for BST260 projects, 2026</a></li>
+<li><a class="dropdown-item" href="articles/proposal.html">Project proposal</a></li>
   </ul>
 </li>
       </ul>
@@ -56,10 +54,40 @@
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="finalproject">finalproject<a class="anchor" aria-label="anchor" href="#finalproject"></a>
 </h1></div>
-<p>Instructions and template for projects for 2026 HSPH BST260</p>
-<p>Your project will be a working GitHub pages site that presents your interpretation of features of public health datasets.</p>
-<p>Please see <a href="https://vjcitn.github.io/bst260project-template/articles/instructions.html" class="external-link">instructions</a> to set up the infrastructure for your project and to learn about available datasets</p>
-<p>Please see <a href="https://vjcitn.github.io/bst260project-template/articles/stubs.html" class="external-link">project suggestion text</a> for some suggestions of how you might proceed with project work on selected datasets. More content will be added to this page in the near future.</p>
+<p>This BST260 final project studies BMI and blood pressure, and differences in the size of reported foodborne outbreaks. The two analyses use separate public health datasets.</p>
+<div class="section level2">
+<h2 id="objectives">Objectives<a class="anchor" aria-label="anchor" href="#objectives"></a>
+</h2>
+<ul>
+<li>
+<strong>BMI and blood pressure:</strong> Use <code>NHANESraw</code> (2009–2012) to examine the association between BMI and average systolic blood pressure among adults aged 40 and older. Survey-weighted linear regression will estimate the adjusted difference in blood pressure per 5-unit increase in BMI.</li>
+<li>
+<strong>Foodborne outbreak setting and size:</strong> Use the foodborne records in the bundled CDC <code>waterborne</code> dataset (2009–2023) to compare reported illness counts between restaurant and private-home food-preparation settings. Quasi-Poisson regression will adjust for year, season, and state.</li>
+</ul>
+</div>
+<div class="section level2">
+<h2 id="outcomes-and-current-status">Outcomes and current status<a class="anchor" aria-label="anchor" href="#outcomes-and-current-status"></a>
+</h2>
+<p>The proposal and analysis plan are complete. The analyses are still in progress; no statistical findings are reported yet. Each analysis will have a vignette with data sources, cleaning steps, descriptive statistics, plots, estimates with 95% confidence intervals, and limitations. The main outcomes are systolic blood pressure in mmHg and the number of illnesses per reported outbreak.</p>
+<p>These observational analyses will describe associations. The NHANES data are cross-sectional, and the outbreak data do not include the number of people exposed, so outbreak size cannot establish individual illness risk.</p>
+</div>
+<div class="section level2">
+<h2 id="project-materials">Project materials<a class="anchor" aria-label="anchor" href="#project-materials"></a>
+</h2>
+<ul>
+<li><a href="https://xintongxu04.github.io/finalproject/">Project website</a></li>
+<li><a href="https://xintongxu04.github.io/finalproject/articles/proposal.html">Project proposal</a></li>
+<li><a href="https://xintongxu04.github.io/finalproject/reference/waterborne.html">CDC outbreak data documentation</a></li>
+</ul>
+</div>
+<div class="section level2">
+<h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
+</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/devtools/man/install-deprecated.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"xintongxu04/finalproject"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"waterborne"</span>, package <span class="op">=</span> <span class="st">"finalproject"</span><span class="op">)</span></span></code></pre></div>
+<p>The NHANES analysis will use <code>NHANESraw</code> from the <code>NHANES</code> R package.</p>
+</div>
 </div>
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>

@@ -3,19 +3,29 @@
 \docType{data}
 \name{waterborne}
 \alias{waterborne}
-\title{data from CDC on waterborne and foodborne illness events}
+\title{CDC outbreak surveillance snapshot}
 \format{
-An object of class \code{list} of length 66713.
+A list of 66,713 records. Fields vary by record and include year,
+month, state, primary_mode, setting, illnesses and etiology. Numeric
+quantities are stored as character strings; absent fields require explicit
+handling. The snapshot covers years 1971-2023.
+}
+\source{
+\url{https://data.cdc.gov/api/v3/views/5xkq-dg7x/query.json}
 }
 \usage{
 data(waterborne)
 }
 \description{
-data from CDC on waterborne and foodborne illness events
+A course-provided snapshot of CDC National Outbreak Reporting
+System records, including foodborne, waterborne and other transmission modes.
 }
 \note{
-The source is \verb{https://data.cdc.gov/api/v3/views/5xkq-dg7x/query.json}
-Run the example to see metadata labels.
+Inherited from the course template, commit 8c4dc6a (November 10, 2026).
+The original download date is not recorded. The source RDA file has MD5
+\verb{7e8efb51490a532ebe9982fe48d0f970}. For foodborne records, setting refers
+to food preparation. Reporting is voluntary; records may be revised by CDC.
+See \url{https://www.cdc.gov/nors/data/} and the foodborne analysis vignette.
 }
 \examples{
 data("waterborne", package="finalproject")

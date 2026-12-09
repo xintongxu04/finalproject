@@ -1,0 +1,242 @@
+---
+title: "BMI and systolic blood pressure"
+author: "Xintong Xu"
+date: 2026-12-09
+vignette: >
+  %\VignetteIndexEntry{BMI and systolic blood pressure}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+format:
+  html:
+    toc: true
+    code-fold: true
+bibliography: refs.bib
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(finalproject)
+library(survey)
+library(ggplot2)
+data("NHANESraw", package = "NHANES")
+x <- prepare_nhanes(NHANESraw)
+design <- svydesign(ids = ~SDMVPSU, strata = ~SDMVSTRA,
+                    weights = ~weight4yr, nest = TRUE,
+                    data = x[x$valid_design, ])
+primary <- subset(design, adult & complete_primary)
+adults <- subset(design, adult)
+d <- primary$variables
+fit <- svyglm(BPSysAve ~ BMI5 + Age + Sex + Race1 + Education + Poverty + SurveyYr,
+              design = primary)
+effect <- coef(fit)["BMI5"]
+ci <- confint(fit, "BMI5")
+fmt <- function(v, digits = 2) formatC(v, format = "f", digits = digits)
+knitr::opts_chunk$set(fig.width = 7, fig.height = 4.5, dpi = 130)
+theme_set(theme_bw(base_size = 12))
+```
+
+## Abstract
+
+Earlier NHANES research linked BMI to hypertension and found differences by
+age [@Chirinos2009]. I examine whether BMI is associated with systolic blood
+pressure among adults aged 40 and older using the 2009–2012 `NHANESraw`
+educational extract. In `r nrow(d)` complete cases, survey-weighted linear
+regression estimated **`r fmt(effect)` mmHg higher systolic pressure per
+5 kg/m² higher BMI** (95% CI: `r fmt(ci[1])` to `r fmt(ci[2])`), adjusting
+for age, sex, race/ethnicity, education, income-to-poverty ratio, and survey
+cycle. Income sensitivity analyses also gave positive estimates. The findings
+suggest a small positive association, but the cross-sectional design,
+complete-case selection, and educational data extract limit interpretation.
+They do not establish a causal effect of BMI on blood pressure.
+
+## Data and provenance
+
+The original provider is the CDC's National Center for Health Statistics.
+The two cycles are **2009–2010 and 2011–2012** [@NHANES2009; @NHANES2011].
+I use `NHANESraw` from the `NHANES` R package, version
+`r as.character(packageVersion("NHANES"))` [@NHANESpackage], accessed locally
+on December 8, 2026. Each of its `r nrow(x)` rows represents one participant;
+participant IDs are unique. This is the raw educational extract, not the
+10,000-row resampled `NHANES` object.
+
+The package documentation warns that this extract is adapted for teaching and
+is not a research database. A research study should use the original CDC files
+and verify all derivations. Dataset and variable documentation is available in
+the [NHANES package manual](https://cran.r-project.org/web/packages/NHANES/NHANES.pdf).
+No external data are downloaded when this article is rendered.
+
+| Variable | Role and coding |
+|:--|:--|
+| `BMI` | Exposure, kg/m²; divided by 5 in regression |
+| `BPSysAve` | Outcome, combined systolic blood pressure reading, mmHg |
+| `Age` | Continuous years; ages 80+ are recorded as 80 |
+| `Sex`, `Race1`, `Education` | Categorical covariates; retain the extract's categories |
+| `Poverty` | Family income-to-poverty ratio, capped at 5 |
+| `SurveyYr` | Categorical survey cycle |
+| `WTMEC2YR`, `SDMVSTRA`, `SDMVPSU` | Examination weights, strata, and primary sampling units |
+
+`Race1` provides categories available in both cycles; `Race3` is not available
+in 2009–2010. Race/ethnicity is used as a demographic adjustment variable, not
+as a biological explanation. BMI, blood pressure, age, and income remain on
+their recorded scales; extreme observations are not removed simply for being large.
+
+## Selection and missing values
+
+```{r}
+#| label: sample-flow
+flow <- data.frame(
+  Step = c("All participants", "Age 40 or older", "Also positive examination weight and design data",
+           "Also observed BMI and systolic pressure", "Also complete adjustment variables"),
+  N = c(nrow(x), sum(x$adult), sum(x$adult & x$valid_design),
+        sum(x$adult & x$valid_design & complete.cases(x[c("BMI", "BPSysAve")])) , nrow(d)))
+flow$Excluded_at_step <- c(NA, -diff(flow$N))
+knitr::kable(flow, caption = "Sequential sample selection; counts are unweighted.")
+missing_summary(x[x$adult, ], c("BMI", "BPSysAve", "Age", "Sex", "Race1", "Education", "Poverty", "SurveyYr")) |>
+  knitr::kable(caption = "Missingness among all participants aged 40 or older.")
+```
+
+The main analysis uses complete cases without imputation. The survey design
+is created from all participants with positive examination weights before
+subsetting adults and complete cases. Thus, people outside the analysis domain
+remain represented in the design's variance calculations. Examination weights
+are divided by two when pooling the two cycles, following CDC guidance
+[@NHANESweights]. Weights account for the survey design and examination
+nonresponse, but do not automatically correct missing individual variables.
+
+## Descriptive statistics
+
+```{r}
+#| label: continuous-summary
+vars <- c("Age", "BMI", "BPSysAve", "Poverty")
+means <- svymean(~Age + BMI + BPSysAve + Poverty, primary)
+sds <- sqrt(diag(as.matrix(svyvar(~Age + BMI + BPSysAve + Poverty, primary))))
+tab <- data.frame(Variable = vars, N = nrow(d),
+                  Weighted_mean = as.numeric(coef(means)), Weighted_SD = sds,
+                  Minimum = vapply(d[vars], min, numeric(1)), Maximum = vapply(d[vars], max, numeric(1)))
+knitr::kable(tab, digits = 2, row.names = FALSE,
+             caption = "Continuous variables in the complete-case sample. SD describes variation, not uncertainty in the mean.")
+```
+
+```{r}
+#| label: categorical-summary
+categorical <- do.call(rbind, lapply(c("Sex", "Race1", "Education", "SurveyYr"), function(v) {
+  counts <- table(d[[v]])
+  wt <- svytable(reformulate(v), primary)
+  data.frame(Variable = v, Category = names(counts), N = as.integer(counts),
+             Weighted_percent = 100 * as.numeric(wt[names(counts)]) / sum(wt))
+}))
+knitr::kable(categorical, digits = 1, row.names = FALSE,
+             caption = "Unweighted counts and survey-weighted percentages.")
+```
+
+```{r}
+#| label: fig-bmi-sbp
+#| fig-cap: "Observed BMI and systolic blood pressure among complete cases. Points are unweighted observations; this plot is descriptive, not an adjusted regression estimate."
+ggplot(d, aes(BMI, BPSysAve)) +
+  geom_point(alpha = 0.12, size = 0.8, color = "#23628a") +
+  labs(x = "BMI (kg/m²)", y = "Systolic blood pressure (mmHg)")
+```
+
+## Adjusted analysis
+
+I fit survey-weighted linear regression with `survey::svyglm()` [@surveyPackage].
+The model includes BMI per 5 units, linear age and poverty ratio, and categorical
+sex, race/ethnicity, education, and cycle. These adjustments follow the proposal.
+The confidence interval uses the design-based standard error and a t reference
+distribution with the model's `r fit$df.residual` residual degrees of freedom.
+
+```{r}
+#| label: main-model
+fit <- svyglm(BPSysAve ~ BMI5 + Age + Sex + Race1 + Education + Poverty + SurveyYr,
+              design = primary)
+knitr::kable(data.frame(
+  Contrast = "5 kg/m² higher BMI", N = nrow(d),
+  Difference_mmHg = coef(fit)["BMI5"],
+  Lower_95CI = confint(fit, "BMI5")[1], Upper_95CI = confint(fit, "BMI5")[2]),
+  digits = 3, row.names = FALSE)
+```
+
+The interval excludes zero, but the estimated difference is small compared
+with the variation in individual blood pressure. Medication use, diet, and
+other unmeasured factors could affect the association.
+
+## Sensitivity analyses and diagnostics
+
+To assess missing income, I first omit poverty from the model in the same
+complete cases, then fit that model in the larger sample that has all other
+variables. This separates a change in adjustment from a change in sample.
+
+```{r}
+#| label: income-sensitivity
+no_income <- svyglm(BPSysAve ~ BMI5 + Age + Sex + Race1 + Education + SurveyYr, design = primary)
+expanded <- subset(design, adult & complete_no_income)
+expanded_fit <- svyglm(BPSysAve ~ BMI5 + Age + Sex + Race1 + Education + SurveyYr, design = expanded)
+fits <- list("Primary, with income" = fit, "Same sample, without income" = no_income,
+             "Expanded sample, without income" = expanded_fit)
+sens <- do.call(rbind, lapply(names(fits), function(nm) {
+  m <- fits[[nm]]; limits <- confint(m, "BMI5")
+  data.frame(Model = nm, N = nobs(m), Difference = coef(m)["BMI5"],
+             Lower_95CI = limits[1], Upper_95CI = limits[2])
+}))
+knitr::kable(sens, digits = 3, row.names = FALSE)
+```
+
+The estimates remain positive, but the expanded sample gives a somewhat larger
+estimate. This does not remove selection bias or replace an analysis of the
+missing-data mechanism.
+
+As an additional diagnostic, I add a quadratic BMI term. This was not the
+primary model specified in the proposal.
+
+```{r}
+#| label: shape-diagnostic
+quadratic <- svyglm(BPSysAve ~ BMI5 + I(BMI5^2) + Age + Sex + Race1 + Education + Poverty + SurveyYr,
+                    design = primary)
+shape_test <- regTermTest(quadratic, ~I(BMI5^2))
+shape_test
+```
+
+The quadratic term's Wald-test p-value is `r fmt(shape_test$p, 3)`, giving little
+evidence for this particular departure from linearity. It does not establish
+that the entire model is correctly specified.
+
+```{r}
+#| label: fig-nhanes-residuals
+#| fig-cap: "Residuals against fitted systolic pressure. The red line marks zero."
+ggplot(data.frame(fitted = fitted(fit), residual = residuals(fit, type = "response")),
+       aes(fitted, residual)) + geom_point(alpha = 0.15, size = 0.8) +
+  geom_hline(yintercept = 0, color = "#b34035") +
+  labs(x = "Fitted systolic pressure (mmHg)", y = "Residual (mmHg)")
+```
+
+## Limitations and conclusion
+
+The analysis is cross-sectional and cannot establish temporal order or a
+causal effect. Complete-case selection may change the represented population;
+weights do not solve item missingness. Age and poverty are top-coded, age is
+modeled linearly, and the educational extract does not include all relevant
+confounders or treatment information. The findings describe these historical
+cycles and should not be presented as current population estimates.
+
+Within these limits, higher BMI was associated with slightly higher systolic
+pressure. The direction was consistent in the income sensitivity analyses.
+
+## Reproducibility
+
+The preparation and missingness functions are documented on the package's
+Reference page. Code is available in the expandable blocks above. The submitted
+[proposal](proposal.html) is unchanged.
+
+```{r}
+#| label: session-info
+sessionInfo()
+```
+
+## References
+
+::: {#refs}
+:::

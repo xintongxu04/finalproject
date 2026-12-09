@@ -1,17 +1,21 @@
 Package: finalproject
 Title: BST260 final project
-Version: 0.0.5
+Version: 0.0.6
 Authors@R:
     person(given = "Xintong",
            family = "Xu",
            role = c("aut", "cre"),
            email = "xxu@hsph.harvard.edu")
-Description: Provides public health datasets and supporting documentation for
-    the BST260 final project. The package supports reproducible exploration
-    and descriptive analysis of these datasets. Its companion website presents
-    project materials, data documentation, and analysis narratives.
+Description: Provides data preparation functions and reproducible analyses for
+    the BST260 final project. Analyses examine body mass index and systolic blood
+    pressure in NHANES and reported foodborne outbreak size by preparation
+    setting in CDC surveillance data. The companion website documents data
+    sources, methods, findings, and limitations.
 Depends: R (>= 4.5.0)
-Suggests: knitr, testthat, rmarkdown, pkgdown, quarto
+Imports: stats, datasets
+Suggests: knitr, testthat (>= 3.0.0), rmarkdown, pkgdown, quarto,
+    NHANES (>= 2.1.4), survey, ggplot2
+Config/testthat/edition: 3
 License: Artistic-2.0
 VignetteBuilder: quarto
 Encoding: UTF-8

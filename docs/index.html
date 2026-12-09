@@ -11,8 +11,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="BST260 final project">
-<meta name="description" content="Provides public health datasets and supporting documentation for the BST260 final project. The package supports reproducible exploration and descriptive analysis of these datasets. Its companion website presents project materials, data documentation, and analysis narratives.">
-<meta property="og:description" content="Provides public health datasets and supporting documentation for the BST260 final project. The package supports reproducible exploration and descriptive analysis of these datasets. Its companion website presents project materials, data documentation, and analysis narratives.">
+<meta name="description" content="Provides data preparation functions and reproducible analyses for the BST260 final project. Analyses examine body mass index and systolic blood pressure in NHANES and reported foodborne outbreak size by preparation setting in CDC surveillance data. The companion website documents data sources, methods, findings, and limitations.">
+<meta property="og:description" content="Provides data preparation functions and reproducible analyses for the BST260 final project. Analyses examine body mass index and systolic blood pressure in NHANES and reported foodborne outbreak size by preparation setting in CDC surveillance data. The companion website documents data sources, methods, findings, and limitations.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">finalproject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,7 +35,9 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/proposal.html">Project proposal</a></li>
+<li><a class="dropdown-item" href="articles/foodborne-outbreaks.html">Foodborne outbreak setting and size</a></li>
+    <li><a class="dropdown-item" href="articles/nhanes-bmi-bp.html">BMI and systolic blood pressure</a></li>
+    <li><a class="dropdown-item" href="articles/proposal.html">Project proposal</a></li>
   </ul>
 </li>
       </ul>
@@ -60,16 +62,21 @@
 </h2>
 <ul>
 <li>
-<strong>BMI and blood pressure:</strong> Use <code>NHANESraw</code> (2009–2012) to examine the association between BMI and average systolic blood pressure among adults aged 40 and older. Survey-weighted linear regression will estimate the adjusted difference in blood pressure per 5-unit increase in BMI.</li>
+<strong>BMI and blood pressure:</strong> Use <code>NHANESraw</code> (2009–2012) to examine the association between BMI and average systolic blood pressure among adults aged 40 and older. Survey-weighted linear regression estimates the adjusted difference in blood pressure per 5-unit increase in BMI.</li>
 <li>
-<strong>Foodborne outbreak setting and size:</strong> Use the foodborne records in the bundled CDC <code>waterborne</code> dataset (2009–2023) to compare reported illness counts between restaurant and private-home food-preparation settings. Quasi-Poisson regression will adjust for year, season, and state.</li>
+<strong>Foodborne outbreak setting and size:</strong> Use the foodborne records in the bundled CDC <code>waterborne</code> dataset (2009–2023) to compare reported illness counts between restaurant and private-home food-preparation settings. Quasi-Poisson regression adjusts for year, season, and state.</li>
 </ul>
 </div>
 <div class="section level2">
-<h2 id="outcomes-and-current-status">Outcomes and current status<a class="anchor" aria-label="anchor" href="#outcomes-and-current-status"></a>
+<h2 id="findings">Findings<a class="anchor" aria-label="anchor" href="#findings"></a>
 </h2>
-<p>The proposal and analysis plan are complete. The analyses are still in progress; no statistical findings are reported yet. Each analysis will have a vignette with data sources, cleaning steps, descriptive statistics, plots, estimates with 95% confidence intervals, and limitations. The main outcomes are systolic blood pressure in mmHg and the number of illnesses per reported outbreak.</p>
-<p>These observational analyses will describe associations. The NHANES data are cross-sectional, and the outbreak data do not include the number of people exposed, so outbreak size cannot establish individual illness risk.</p>
+<ul>
+<li>
+<strong>BMI and blood pressure:</strong> Among 6,392 complete cases, a 5 kg/m² higher BMI was associated with 0.74 mmHg higher systolic pressure (95% CI: 0.37 to 1.10) after adjustment. Income sensitivity analyses gave similar positive associations.</li>
+<li>
+<strong>Foodborne outbreaks:</strong> Among 6,763 outbreaks, the adjusted restaurant/home mean illness count ratio was 1.04 (95% CI: 0.90 to 1.20). There was no clear difference in the primary analysis. Results were sensitive to excluding the largest outbreaks, and etiology missingness differed by setting.</li>
+</ul>
+<p>These are observational associations. The NHANES package provides an educational extract of historical cross-sectional data, and complete-case selection may introduce bias. Outbreak reporting is incomplete, and the data do not include the number of people exposed, so outbreak size cannot establish individual illness risk. Each analysis vignette includes provenance, methods, descriptive statistics, diagnostics, sensitivity analyses, and limitations.</p>
 </div>
 <div class="section level2">
 <h2 id="project-materials">Project materials<a class="anchor" aria-label="anchor" href="#project-materials"></a>
@@ -77,6 +84,8 @@
 <ul>
 <li><a href="https://xintongxu04.github.io/finalproject/">Project website</a></li>
 <li><a href="https://xintongxu04.github.io/finalproject/articles/proposal.html">Project proposal</a></li>
+<li><a href="https://xintongxu04.github.io/finalproject/articles/nhanes-bmi-bp.html">BMI and blood pressure analysis</a></li>
+<li><a href="https://xintongxu04.github.io/finalproject/articles/foodborne-outbreaks.html">Foodborne outbreak analysis</a></li>
 <li><a href="https://xintongxu04.github.io/finalproject/reference/waterborne.html">CDC outbreak data documentation</a></li>
 </ul>
 </div>
@@ -84,9 +93,11 @@
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/devtools/man/install-deprecated.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"xintongxu04/finalproject"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/install-deprecated.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"xintongxu04/finalproject"</span>, dependencies <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"waterborne"</span>, package <span class="op">=</span> <span class="st">"finalproject"</span><span class="op">)</span></span></code></pre></div>
-<p>The NHANES analysis will use <code>NHANESraw</code> from the <code>NHANES</code> R package.</p>
+<p>The NHANES analysis uses <code>NHANESraw</code> from the <code>NHANES</code> R package. To rebuild the website from a local checkout with Quarto installed, run:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">pkgdown</span><span class="fu">::</span><span class="fu"><a href="https://pkgdown.r-lib.org/reference/build_site.html" class="external-link">build_site</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

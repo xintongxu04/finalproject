@@ -1,0 +1,293 @@
+---
+title: "Foodborne outbreak setting and size"
+author: "Xintong Xu"
+date: 2026-12-09
+vignette: >
+  %\VignetteIndexEntry{Foodborne outbreak setting and size}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+format:
+  html:
+    toc: true
+    code-fold: true
+bibliography: refs.bib
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(finalproject)
+library(ggplot2)
+data("waterborne", package = "finalproject")
+x <- prepare_outbreaks(waterborne)
+d <- droplevels(x[x$eligible, ])
+model_formula <- illnesses ~ setting_group + factor(year) + season + factor(state)
+fit <- glm(model_formula, data = d, family = quasipoisson(link = "log"))
+contrast <- "setting_groupRestaurant"
+effect_ci <- function(m) {
+  b <- coef(m)[contrast]
+  se <- sqrt(vcov(m)[contrast, contrast])
+  exp(c(estimate = unname(b), lower = unname(b - qt(0.975, df.residual(m)) * se),
+        upper = unname(b + qt(0.975, df.residual(m)) * se)))
+}
+result <- effect_ci(fit)
+fmt <- function(v, digits = 2) formatC(v, format = "f", digits = digits)
+knitr::opts_chunk$set(fig.width = 7, fig.height = 4.5, dpi = 130)
+theme_set(theme_bw(base_size = 12))
+```
+
+## Abstract
+
+CDC surveillance has found variation in foodborne outbreak size across
+food-preparation settings [@DeweyMattia2018]. I compare restaurants and private
+homes using **`r nrow(d)` outbreaks** reported in a single US state or DC
+during 2009–2023. Quasi-Poisson regression adjusting for year, season, and state
+estimated a restaurant/home **mean illness count ratio of `r fmt(result[1])`**
+(95% CI: `r fmt(result[2])` to `r fmt(result[3])`). The primary analysis gives
+no clear evidence of a difference, although results are sensitive to excluding
+the largest outbreaks. Etiology missingness differs by setting and complicates
+the sensitivity analysis. Incomplete reporting and the absence of exposure
+denominators mean these findings cannot establish which setting is safer for
+an individual.
+
+## Data and provenance
+
+The original source is the CDC National Outbreak Reporting System (NORS).
+State, local, and territorial health departments voluntarily report outbreaks
+to CDC [@NORSdata]. The public data source is
+[NORS dataset 5xkq-dg7x](https://data.cdc.gov/Foodborne-Waterborne-and-Related-Diseases/NORS/5xkq-dg7x/about_data)
+[@NORSdataset]. For foodborne outbreaks, **setting means where food was
+prepared**, rather than necessarily where it was eaten.
+
+I use the course template's bundled `waterborne.rda` file, inspected on
+December 8, 2026. Despite its name, it includes multiple transmission modes.
+The file contains `r nrow(x)` outbreak records as a list. It entered the template
+history in commit `8c4dc6a` on November 10, 2026. The original download date was
+not recorded in the supplied documentation. The documented endpoint is
+`https://data.cdc.gov/api/v3/views/5xkq-dg7x/query.json`.
+The source file's MD5 is `7e8efb51490a532ebe9982fe48d0f970`.
+The supplied snapshot ends in 2023; it is not a fresh download of the continually
+updated CDC database. Rendering uses the bundled snapshot, with no live query.
+
+The unit of analysis is one outbreak. Record IDs are checked for duplicates.
+Year, month, and illness count are converted from character fields to numbers;
+invalid numeric strings cause an error rather than silently disappearing.
+
+## Selection, coding, and missingness
+
+The main sample requires foodborne transmission, years 2009–2023, a single
+named US state or DC, an eligible preparation setting, at least two reported
+illnesses, and a valid month. The minimum count follows CDC's outbreak definition.
+Multistate records, territories, and unknown geography are excluded.
+
+The setting rule is explicit:
+
+- Restaurant: every semicolon-separated label starts with `Restaurant:`.
+- Private home: every label is `Private home/residence`, `Residence - Single-family home`,
+  or `Residence - Multi-unit housing`.
+- Other, unknown, blank, and mixed restaurant/home settings are excluded.
+
+Multiple labels within the same comparison group are retained. Private home is
+the regression reference. Year and state are categorical. Winter is December–February,
+spring March–May, summer June–August, and fall September–November.
+
+```{r}
+#| label: selection
+stage1 <- !is.na(x$primary_mode) & x$primary_mode == "Food"
+stage2 <- x$food_period
+stage3 <- stage2 & x$single_state
+stage4 <- stage3 & !is.na(x$setting_group)
+flow <- data.frame(
+  Step = c("All modes in snapshot", "Foodborne", "2009-2023", "Single US state or DC",
+           "Restaurant or private home only", "Valid count and month"),
+  N = c(nrow(x), sum(stage1), sum(stage2), sum(stage3), sum(stage4), nrow(d)))
+flow$Excluded_at_step <- c(NA, -diff(flow$N))
+knitr::kable(flow, caption = "Sequential outbreak selection.")
+missing_summary(x[stage2, ], c("state", "setting", "illnesses", "month", "etiology_group")) |>
+  knitr::kable(caption = "Missingness in foodborne records from 2009-2023. Unclassified etiologies also count as missing in etiology_group.")
+```
+
+All `r sum(stage4)` setting-eligible records have valid counts and months in
+this snapshot. Etiology is not required for the main model.
+
+## Descriptive statistics
+
+```{r}
+#| label: setting-summary
+descriptive <- do.call(rbind, lapply(levels(d$setting_group), function(g) {
+  z <- d[d$setting_group == g, ]
+  data.frame(Setting = g, Outbreaks = nrow(z), Total_illnesses = sum(z$illnesses),
+             Mean = mean(z$illnesses), Median = median(z$illnesses),
+             Q1 = unname(quantile(z$illnesses, .25)), Q3 = unname(quantile(z$illnesses, .75)),
+             Maximum = max(z$illnesses))
+}))
+knitr::kable(descriptive, digits = 2, row.names = FALSE)
+```
+
+The means are larger than the medians, reflecting a long right tail. A few
+large outbreaks can contribute substantially to the mean.
+
+```{r}
+#| label: fig-outbreak-size
+#| fig-cap: "Reported illnesses per outbreak by preparation setting, on a logarithmic scale. Boxes show the median and interquartile range; dots show observations beyond the whiskers."
+ggplot(d, aes(setting_group, illnesses, fill = setting_group)) +
+  geom_boxplot(outlier.alpha = 0.25, width = .5) + scale_y_log10() +
+  scale_fill_manual(values = c("#7a9c7c", "#417da4")) +
+  labs(x = "Preparation setting", y = "Illnesses per outbreak (log scale)") +
+  guides(fill = "none")
+```
+
+```{r}
+#| label: covariate-summary
+knitr::kable(as.data.frame.matrix(table(d$year, d$setting_group)),
+             caption = "Number of included outbreaks by year and setting.")
+knitr::kable(as.data.frame.matrix(table(d$season, d$setting_group)),
+             caption = "Number of included outbreaks by season and setting.")
+```
+
+Included outbreaks span `r length(unique(d$state))` state/DC jurisdictions.
+Counts describe reported outbreaks in the selected sample, not outbreak incidence.
+
+<details>
+<summary>Counts by state and setting</summary>
+
+```{r}
+knitr::kable(as.data.frame.matrix(table(d$state, d$setting_group)))
+```
+
+</details>
+
+## Adjusted comparison
+
+I use a log-link quasi-Poisson model, as proposed. It models the expected
+illness count with a common estimated dispersion factor. There is no offset,
+because the data do not provide the number of people exposed. The exponentiated
+setting coefficient is a **mean count ratio**, not an incidence-rate ratio.
+Confidence intervals use the model's estimated dispersion and residual t degrees
+of freedom.
+
+```{r}
+#| label: main-model
+fit <- glm(illnesses ~ setting_group + factor(year) + season + factor(state),
+           data = d, family = quasipoisson(link = "log"))
+knitr::kable(data.frame(Contrast = "Restaurant versus private home", N = nrow(d),
+                        Mean_ratio = result[1], Lower_95CI = result[2], Upper_95CI = result[3]),
+             digits = 3, row.names = FALSE)
+```
+
+The Pearson dispersion estimate is `r fmt(summary(fit)$dispersion)`, showing
+substantial extra-Poisson variation after adjustment. The quasi-Poisson model
+allows this variation, but still assumes a particular mean-variance relationship
+and independent outbreak records.
+
+## Etiology sensitivity analysis
+
+I group etiologies as bacterial, viral, parasitic, chemical/toxin, or mixed
+classes using the documented [`classify_etiology()`](../reference/classify_etiology.html)
+function. Multiple agents within one class retain that class. An unspecified
+`Unknown` or `Other` label is unclassified, including when it appears alongside
+a named agent. A label specifying a broad class, such as `Unknown - Bacterium`,
+retains that class. Confirmed and suspected etiologies are both included.
+This is adjustment for broad etiology class, not each individual pathogen.
+
+```{r}
+#| label: etiology-summary
+etiology <- as.character(d$etiology_group)
+etiology[is.na(etiology)] <- "Unclassified/missing"
+knitr::kable(as.data.frame.matrix(table(etiology, d$setting_group)),
+             caption = "Etiology class by preparation setting.")
+missing_pct <- tapply(is.na(d$etiology_group), d$setting_group, mean) * 100
+```
+
+Etiology is unclassified or missing in `r fmt(missing_pct["Restaurant"], 1)`%
+of restaurant outbreaks and `r fmt(missing_pct["Private home"], 1)`% of home
+outbreaks. This difference makes selection into the sensitivity analysis important.
+
+I compare the original model in all records with the same model in records
+with classified etiology, then add etiology class in that same restricted sample.
+
+```{r}
+#| label: sensitivities
+classified <- droplevels(d[!is.na(d$etiology_group), ])
+restricted_fit <- glm(model_formula, data = classified, family = quasipoisson())
+etiology_fit <- glm(update(model_formula, . ~ . + etiology_group), data = classified,
+                    family = quasipoisson())
+pre2020 <- glm(model_formula, data = subset(d, year < 2020), family = quasipoisson())
+cutoff <- unname(quantile(d$illnesses, .99))
+trimmed <- glm(model_formula, data = subset(d, illnesses <= cutoff), family = quasipoisson())
+models <- list("Primary" = fit, "Classified etiology, original model" = restricted_fit,
+               "Classified etiology, additionally adjusted" = etiology_fit,
+               "2009-2019 only" = pre2020, "Exclude counts above 99th percentile" = trimmed)
+sens <- do.call(rbind, lapply(names(models), function(nm) {
+  m <- models[[nm]]; v <- effect_ci(m)
+  data.frame(Model = nm, N = nobs(m), Mean_ratio = v[1], Lower_95CI = v[2], Upper_95CI = v[3])
+}))
+knitr::kable(sens, digits = 3, row.names = FALSE)
+```
+
+Restricting to classified etiologies changes the estimate before etiology is
+added to the model. Adding etiology brings the ratio back near 1. Therefore,
+the change cannot be attributed to pathogen adjustment alone; sample selection
+also matters. The broad classes leave differences between specific agents unresolved.
+
+The 2009–2019 restriction assesses sensitivity to the pandemic-era reporting
+period. As an additional influence check, I exclude counts above the sample's
+99th percentile (`r cutoff` illnesses); these observations remain in the primary
+analysis. This changes the population being summarized and is not a preferred
+replacement analysis.
+
+With the largest counts excluded, the mean ratio is `r fmt(effect_ci(trimmed)[1])`
+(95% CI: `r fmt(effect_ci(trimmed)[2])` to `r fmt(effect_ci(trimmed)[3])`).
+This interval excludes 1 and suggests a smaller mean in restaurants in the
+restricted sample. The difference from the primary model shows sensitivity to
+the largest outbreaks; it should not be used to choose a favorable result.
+
+```{r}
+#| label: fig-outbreak-diagnostics
+#| fig-cap: "Pearson residuals against fitted illness counts. Large residuals remain despite adjustment."
+ggplot(data.frame(fitted = fitted(fit), residual = residuals(fit, type = "pearson")),
+       aes(fitted, residual)) + geom_point(alpha = .2, size = .9) +
+  geom_hline(yintercept = 0, color = "#b34035") +
+  labs(x = "Fitted illnesses per outbreak", y = "Pearson residual")
+```
+
+The maximum leverage is `r fmt(max(hatvalues(fit)), 3)` and the largest Cook's
+distance is `r fmt(max(cooks.distance(fit)), 3)`. Some state/year combinations
+are sparse; the model assumes the same setting ratio across them. A dispersion
+adjustment does not fully resolve possible dependence or model misspecification.
+
+## Limitations and conclusion
+
+Reporting is voluntary and incomplete. Larger or more visible outbreaks may
+be detected more often, and reporting can differ across states, years, and
+settings. Records can be revised after release [@NORSdata]. This fixed snapshot
+does not represent every foodborne illness or all current CDC records.
+
+The sample excludes other settings, multistate outbreaks, and records that
+cannot be classified. Etiology missingness differs by setting, and broad classes
+do not capture all pathogen differences. State adjustment does not account for
+all local reporting practices or possible correlation among outbreaks. Most
+importantly, meals served and people exposed are unavailable. A restaurant/home
+comparison of outbreak size cannot show which setting is safer for an individual.
+
+The primary model found no clear difference in mean reported illness count
+between restaurants and private homes after adjustment. The etiology sensitivity
+analysis shows why both adjustment and sample selection need attention.
+
+## Reproducibility
+
+Preparation functions are documented on the Reference page. The submitted
+[proposal](proposal.html) is unchanged; code is available in the expandable blocks.
+
+```{r}
+#| label: session-info
+sessionInfo()
+```
+
+## References
+
+::: {#refs}
+:::

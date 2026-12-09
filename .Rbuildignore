@@ -1,2 +1,10 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
+^docs$
+^_pkgdown\.yml$
+^\.gitignore$
+\.DS_Store$
+^vignettes/\.quarto$
+^vignettes/proposal\.qmd$
+^vignettes/.*_files$
+^LICENSE$

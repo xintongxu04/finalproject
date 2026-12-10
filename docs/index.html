@@ -56,15 +56,15 @@
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="finalproject">finalproject<a class="anchor" aria-label="anchor" href="#finalproject"></a>
 </h1></div>
-<p>This BST260 final project studies BMI and blood pressure, and differences in the size of reported foodborne outbreaks. The two analyses use separate public health datasets.</p>
+<p>For my BST260 final project, I used two datasets from class to study BMI and blood pressure, and the size of reported foodborne outbreaks.</p>
 <div class="section level2">
 <h2 id="objectives">Objectives<a class="anchor" aria-label="anchor" href="#objectives"></a>
 </h2>
 <ul>
 <li>
-<strong>BMI and blood pressure:</strong> Use <code>NHANESraw</code> (2009–2012) to examine the association between BMI and average systolic blood pressure among adults aged 40 and older. Survey-weighted linear regression estimates the adjusted difference in blood pressure per 5-unit increase in BMI.</li>
+<strong>BMI and blood pressure:</strong> Among adults aged 40 and older, is higher BMI associated with higher systolic blood pressure? I used <code>NHANESraw</code> (2009–2012) and survey-weighted linear regression.</li>
 <li>
-<strong>Foodborne outbreak setting and size:</strong> Use the foodborne records in the bundled CDC <code>waterborne</code> dataset (2009–2023) to compare reported illness counts between restaurant and private-home food-preparation settings. Quasi-Poisson regression adjusts for year, season, and state.</li>
+<strong>Foodborne outbreaks:</strong> Do reported outbreak sizes differ between restaurants and private homes? I used foodborne records from the CDC <code>waterborne</code> dataset (2009–2023) and quasi-Poisson regression.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -76,7 +76,7 @@
 <li>
 <strong>Foodborne outbreaks:</strong> Among 6,763 outbreaks, the adjusted restaurant/home mean illness count ratio was 1.04 (95% CI: 0.90 to 1.20). There was no clear difference in the primary analysis. Results were sensitive to excluding the largest outbreaks, and etiology missingness differed by setting.</li>
 </ul>
-<p>These are observational associations. The NHANES package provides an educational extract of historical cross-sectional data, and complete-case selection may introduce bias. Outbreak reporting is incomplete, and the data do not include the number of people exposed, so outbreak size cannot establish individual illness risk. Each analysis vignette includes provenance, methods, descriptive statistics, diagnostics, sensitivity analyses, and limitations.</p>
+<p>The NHANES analysis shows an association, not a causal effect. It uses older data adapted for teaching and excludes participants with missing values. The outbreak data rely on incomplete reporting and do not include the number of people exposed, so they cannot tell us which setting is safer. The two reports below explain the data, methods, results, and limitations.</p>
 </div>
 <div class="section level2">
 <h2 id="project-materials">Project materials<a class="anchor" aria-label="anchor" href="#project-materials"></a>

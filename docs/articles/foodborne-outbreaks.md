@@ -2,65 +2,58 @@
 
 ## Abstract
 
-CDC surveillance has found variation in foodborne outbreak size across
-food-preparation settings ([Dewey-Mattia et al.
-2018](#ref-DeweyMattia2018)). I compare restaurants and private homes
-using **6763 outbreaks** reported in a single US state or DC during
-2009–2023. Quasi-Poisson regression adjusting for year, season, and
-state estimated a restaurant/home **mean illness count ratio of 1.04**
-(95% CI: 0.90 to 1.20). The primary analysis gives no clear evidence of
-a difference, although results are sensitive to excluding the largest
-outbreaks. Etiology missingness differs by setting and complicates the
-sensitivity analysis. Incomplete reporting and the absence of exposure
-denominators mean these findings cannot establish which setting is safer
-for an individual.
+I compared restaurant and private-home foodborne outbreaks using 6763
+reported outbreaks from 2009–2023. After adjusting for year, season, and
+state, the restaurant/home mean illness count ratio was 1.04 (95% CI:
+0.90 to 1.20). There was no clear difference in the main analysis, but
+excluding the largest outbreaks changed the result. Outbreak size alone
+cannot tell us whether eating at a restaurant is safer than eating at
+home.
 
-## Data and provenance
+## Data
 
-The original source is the CDC National Outbreak Reporting System
-(NORS). State, local, and territorial health departments voluntarily
-report outbreaks to CDC ([Centers for Disease Control and Prevention
-2025](#ref-NORSdata)). The public data source is [NORS dataset
-5xkq-dg7x](https://data.cdc.gov/Foodborne-Waterborne-and-Related-Diseases/NORS/5xkq-dg7x/about_data)
-([Centers for Disease Control and Prevention, n.d.](#ref-NORSdataset)).
-For foodborne outbreaks, **setting means where food was prepared**,
-rather than necessarily where it was eaten.
+A CDC report found differences in outbreak size across food-preparation
+settings ([Dewey-Mattia et al. 2018](#ref-DeweyMattia2018)). I examined
+this comparison over a longer period, focusing on restaurants and homes.
 
-I use the course template’s bundled `waterborne.rda` file, inspected on
-December 8, 2026. Despite its name, it includes multiple transmission
-modes. The file contains 66713 outbreak records as a list. It entered
-the template history in commit `8c4dc6a` on November 10, 2026. The
-original download date was not recorded in the supplied documentation.
-The documented endpoint is
-`https://data.cdc.gov/api/v3/views/5xkq-dg7x/query.json`. The source
-file’s MD5 is `7e8efb51490a532ebe9982fe48d0f970`. The supplied snapshot
-ends in 2023; it is not a fresh download of the continually updated CDC
-database. Rendering uses the bundled snapshot, with no live query.
+I used the course template’s `waterborne` dataset, accessed December 8,
+2026. Despite its name, it includes several transmission modes. Its
+66713 records come from the CDC National Outbreak Reporting System
+(NORS), which receives voluntary reports from health departments
+([Centers for Disease Control and Prevention 2025](#ref-NORSdata),
+[n.d.](#ref-NORSdataset)). Each record represents one outbreak. For
+foodborne outbreaks, setting means **where food was prepared**, not
+necessarily where it was eaten.
 
-The unit of analysis is one outbreak. Record IDs are checked for
-duplicates. Year, month, and illness count are converted from character
-fields to numbers; invalid numeric strings cause an error rather than
-silently disappearing.
+Source file details
 
-## Selection, coding, and missingness
+The [CDC
+dataset](https://data.cdc.gov/Foodborne-Waterborne-and-Related-Diseases/NORS/5xkq-dg7x/about_data)
+is `5xkq-dg7x`, with documented endpoint
+`https://data.cdc.gov/api/v3/views/5xkq-dg7x/query.json`. The bundled
+`waterborne.rda` entered the template in commit `8c4dc6a` on November
+10, 2026. Its original download date was not recorded. Its MD5 is
+`7e8efb51490a532ebe9982fe48d0f970`. This version ends in 2023; rendering
+does not download updated records. IDs are checked for duplicates, and
+year, month, and illness counts are converted from text to numbers.
 
-The main sample requires foodborne transmission, years 2009–2023, a
-single named US state or DC, an eligible preparation setting, at least
-two reported illnesses, and a valid month. The minimum count follows
-CDC’s outbreak definition. Multistate records, territories, and unknown
-geography are excluded.
+## Selecting outbreaks
 
-The setting rule is explicit:
+I selected foodborne outbreaks from 2009–2023 in a single US state or
+DC. Records needed a restaurant or private-home setting, a valid month,
+and at least two illnesses, following CDC’s outbreak definition. Other,
+unknown, and mixed settings, multistate outbreaks, and territories were
+excluded.
 
-- Restaurant: every semicolon-separated label starts with `Restaurant:`.
+Setting and season coding
+
+- Restaurant: every setting label starts with `Restaurant:`.
 - Private home: every label is `Private home/residence`,
   `Residence - Single-family home`, or `Residence - Multi-unit housing`.
-- Other, unknown, blank, and mixed restaurant/home settings are
-  excluded.
+- Multiple labels are retained only if they belong to the same group.
 
-Multiple labels within the same comparison group are retained. Private
-home is the regression reference. Year and state are categorical. Winter
-is December–February, spring March–May, summer June–August, and fall
+Private home is the reference. Year and state are categorical. Winter is
+December–February, spring March–May, summer June–August, and fall
 September–November.
 
 Code
@@ -107,8 +100,9 @@ missing_summary(x[stage2, ], c("state", "setting", "illnesses", "month", "etiolo
 Missingness in foodborne records from 2009-2023. Unclassified etiologies
 also count as missing in etiology_group.
 
-All 6763 setting-eligible records have valid counts and months in this
-snapshot. Etiology is not required for the main model.
+All 6763 records in the two setting groups had valid illness counts and
+months. I kept records with missing etiology (the reported cause of the
+outbreak) in the main analysis.
 
 ## Descriptive statistics
 
@@ -130,8 +124,9 @@ knitr::kable(descriptive, digits = 2, row.names = FALSE)
 | Private home |       927 |           10187 | 10.99 |      6 |   3 |  13 |     350 |
 | Restaurant   |      5836 |           62812 | 10.76 |      5 |   3 |  10 |     690 |
 
-The means are larger than the medians, reflecting a long right tail. A
-few large outbreaks can contribute substantially to the mean.
+Means exceeded medians in both settings because some outbreaks were much
+larger than others. The boxplot uses a log scale to show the
+distributions.
 
 Code
 
@@ -192,8 +187,8 @@ knitr::kable(as.data.frame.matrix(table(d$season, d$setting_group)),
 
 Number of included outbreaks by season and setting.
 
-Included outbreaks span 51 state/DC jurisdictions. Counts describe
-reported outbreaks in the selected sample, not outbreak incidence.
+The sample covers 51 states/DC. These counts reflect reported outbreaks,
+rather than all outbreaks that occurred.
 
 Counts by state and setting
 
@@ -257,14 +252,14 @@ knitr::kable(as.data.frame.matrix(table(d$state, d$setting_group)))
 | Wisconsin            |           58 |        125 |
 | Wyoming              |            5 |          8 |
 
-## Adjusted comparison
+## Comparing outbreak sizes
 
-I use a log-link quasi-Poisson model, as proposed. It models the
-expected illness count with a common estimated dispersion factor. There
-is no offset, because the data do not provide the number of people
-exposed. The exponentiated setting coefficient is a **mean count
-ratio**, not an incidence-rate ratio. Confidence intervals use the
-model’s estimated dispersion and residual t degrees of freedom.
+I used quasi-Poisson regression to allow for the large variation in
+illness counts, adjusting for year, season, and state. The exponentiated
+restaurant coefficient compares mean counts, not individual illness
+risk. There is no offset because the number of people exposed is
+unavailable. Confidence intervals use the estimated dispersion and a t
+distribution.
 
 Code
 
@@ -280,22 +275,25 @@ knitr::kable(data.frame(Contrast = "Restaurant versus private home", N = nrow(d)
 |:-------------------------------|-----:|-----------:|-----------:|-----------:|
 | Restaurant versus private home | 6763 |      1.038 |      0.901 |      1.197 |
 
-The Pearson dispersion estimate is 42.14, showing substantial
-extra-Poisson variation after adjustment. The quasi-Poisson model allows
-this variation, but still assumes a particular mean-variance
-relationship and independent outbreak records.
+The adjusted ratio was 1.04, with a confidence interval that includes 1.
+The dispersion estimate was 42.14, well above the value of 1 assumed by
+ordinary Poisson regression.
 
-## Etiology sensitivity analysis
+## Checking the result
 
-I group etiologies as bacterial, viral, parasitic, chemical/toxin, or
-mixed classes using the documented
+### Reported cause of the outbreak
+
+I grouped causes as bacterial, viral, parasitic, chemical/toxin, or
+mixed, including both confirmed and suspected causes.
+
+Etiology coding
+
+The
 [`classify_etiology()`](https://xintongxu04.github.io/finalproject/reference/classify_etiology.md)
-function. Multiple agents within one class retain that class. An
-unspecified `Unknown` or `Other` label is unclassified, including when
-it appears alongside a named agent. A label specifying a broad class,
-such as `Unknown - Bacterium`, retains that class. Confirmed and
-suspected etiologies are both included. This is adjustment for broad
-etiology class, not each individual pathogen.
+function groups agents by class. Unspecified `Unknown` or `Other` labels
+remain unclassified, even alongside a named agent. Labels such as
+`Unknown - Bacterium` retain the specified class. Multiple agents within
+one class keep that class.
 
 Code
 
@@ -323,13 +321,13 @@ Code
 missing_pct <- tapply(is.na(d$etiology_group), d$setting_group, mean) * 100
 ```
 
-Etiology is unclassified or missing in 28.2% of restaurant outbreaks and
-9.9% of home outbreaks. This difference makes selection into the
-sensitivity analysis important.
+Cause was missing or unclassified in 28.2% of restaurant outbreaks and
+9.9% of home outbreaks. Requiring this information removes more
+restaurant records.
 
-I compare the original model in all records with the same model in
-records with classified etiology, then add etiology class in that same
-restricted sample.
+I refit the model in outbreaks with a classified cause, then added cause
+as a covariate. The table also includes checks using only 2009–2019
+records and excluding the largest outbreaks.
 
 Code
 
@@ -359,23 +357,21 @@ knitr::kable(sens, digits = 3, row.names = FALSE)
 | 2009-2019 only | 5665 | 1.039 | 0.891 | 1.211 |
 | Exclude counts above 99th percentile | 6697 | 0.912 | 0.842 | 0.987 |
 
-Restricting to classified etiologies changes the estimate before
-etiology is added to the model. Adding etiology brings the ratio back
-near 1. Therefore, the change cannot be attributed to pathogen
-adjustment alone; sample selection also matters. The broad classes leave
-differences between specific agents unresolved.
+Restricting to classified causes increased the ratio; adding cause to
+the model brought it back near 1. Both the selected sample and the
+adjustment affected the comparison.
 
-The 2009–2019 restriction assesses sensitivity to the pandemic-era
-reporting period. As an additional influence check, I exclude counts
-above the sample’s 99th percentile (90 illnesses); these observations
-remain in the primary analysis. This changes the population being
-summarized and is not a preferred replacement analysis.
+### Time period and large outbreaks
 
-With the largest counts excluded, the mean ratio is 0.91 (95% CI: 0.84
-to 0.99). This interval excludes 1 and suggests a smaller mean in
-restaurants in the restricted sample. The difference from the primary
-model shows sensitivity to the largest outbreaks; it should not be used
-to choose a favorable result.
+The 2009–2019 estimate was similar to the main result. This check leaves
+out the pandemic years, when reporting may have changed.
+
+Excluding counts above the 99th percentile (90 illnesses) gave a ratio
+of 0.91 (95% CI: 0.84 to 0.99), suggesting smaller outbreaks in
+restaurants in that restricted sample. I retained large outbreaks in the
+main analysis, but this difference shows that they matter to the
+conclusion. The residual plot also shows some outbreaks much larger than
+predicted.
 
 Code
 
@@ -391,39 +387,29 @@ ggplot(data.frame(fitted = fitted(fit), residual = residuals(fit, type = "pearso
 Figure 2: Pearson residuals against fitted illness counts. Large
 residuals remain despite adjustment.
 
-The maximum leverage is 0.376 and the largest Cook’s distance is 0.108.
-Some state/year combinations are sparse; the model assumes the same
-setting ratio across them. A dispersion adjustment does not fully
-resolve possible dependence or model misspecification.
+## Discussion
 
-## Limitations and conclusion
+The main analysis did not show a clear difference in outbreak size
+between restaurants and homes. However, excluding the largest outbreaks
+changed the result. Missing cause information also affected the
+additional analysis.
 
-Reporting is voluntary and incomplete. Larger or more visible outbreaks
-may be detected more often, and reporting can differ across states,
-years, and settings. Records can be revised after release ([Centers for
-Disease Control and Prevention 2025](#ref-NORSdata)). This fixed
-snapshot does not represent every foodborne illness or all current CDC
-records.
+Reporting is voluntary. Large outbreaks may be detected more often, and
+reporting can differ by setting, state, and year. Records may be revised
+after release ([Centers for Disease Control and Prevention
+2025](#ref-NORSdata)). State and year adjustment cannot account for all
+these differences. Some groups had few records, and the model assumes
+independent outbreaks and the same setting ratio across groups.
 
-The sample excludes other settings, multistate outbreaks, and records
-that cannot be classified. Etiology missingness differs by setting, and
-broad classes do not capture all pathogen differences. State adjustment
-does not account for all local reporting practices or possible
-correlation among outbreaks. Most importantly, meals served and people
-exposed are unavailable. A restaurant/home comparison of outbreak size
-cannot show which setting is safer for an individual.
+The findings apply only to the selected records and settings. Broad
+cause categories miss differences between specific pathogens. Without
+the number of meals served or people exposed, I cannot compare an
+individual’s chance of becoming ill in the two settings.
 
-The primary model found no clear difference in mean reported illness
-count between restaurants and private homes after adjustment. The
-etiology sensitivity analysis shows why both adjustment and sample
-selection need attention.
+## R session
 
-## Reproducibility
-
-Preparation functions are documented on the Reference page. The
-submitted
-[proposal](https://xintongxu04.github.io/finalproject/articles/proposal.md)
-is unchanged; code is available in the expandable blocks.
+Code is available in the expandable blocks, and preparation functions
+are documented on the Reference page.
 
 Code
 

@@ -2,54 +2,46 @@
 
 ## Abstract
 
-Earlier NHANES research linked BMI to hypertension and found differences
-by age ([Chirinos et al. 2009](#ref-Chirinos2009)). I examine whether
-BMI is associated with systolic blood pressure among adults aged 40 and
-older using the 2009–2012 `NHANESraw` educational extract. In 6392
-complete cases, survey-weighted linear regression estimated **0.74 mmHg
-higher systolic pressure per 5 kg/m² higher BMI** (95% CI: 0.37 to
-1.10), adjusting for age, sex, race/ethnicity, education,
-income-to-poverty ratio, and survey cycle. Income sensitivity analyses
-also gave positive estimates. The findings suggest a small positive
-association, but the cross-sectional design, complete-case selection,
-and educational data extract limit interpretation. They do not establish
-a causal effect of BMI on blood pressure.
+I used NHANES data from 2009–2012 to study whether higher BMI was
+associated with higher systolic blood pressure among adults aged 40 and
+older. Among 6392 participants with complete data, a 5-unit higher BMI
+was associated with 0.74 mmHg higher blood pressure (95% CI: 0.37 to
+1.10) after adjustment. The association was positive but small, and the
+cross-sectional data cannot establish cause and effect.
 
-## Data and provenance
+## Data
 
-The original provider is the CDC’s National Center for Health
-Statistics. The two cycles are **2009–2010 and 2011–2012** ([National
-Center for Health Statistics 2011](#ref-NHANES2009),
-[2015](#ref-NHANES2011)). I use `NHANESraw` from the `NHANES` R package,
-version 2.1.4 ([Pruim 2026](#ref-NHANESpackage)), accessed locally on
-December 8, 2026. Each of its 20293 rows represents one participant;
-participant IDs are unique. This is the raw educational extract, not the
-10,000-row resampled `NHANES` object.
+An earlier NHANES study found an association between BMI and
+hypertension ([Chirinos et al. 2009](#ref-Chirinos2009)). I examined a
+related question using systolic blood pressure as a continuous outcome.
 
-The package documentation warns that this extract is adapted for
-teaching and is not a research database. A research study should use the
-original CDC files and verify all derivations. Dataset and variable
-documentation is available in the [NHANES package
-manual](https://cran.r-project.org/web/packages/NHANES/NHANES.pdf). No
-external data are downloaded when this article is rendered.
+I used `NHANESraw` from the `NHANES` R package, version 2.1.4, accessed
+December 8, 2026 ([Pruim 2026](#ref-NHANESpackage)). It contains 20293
+participants from the CDC’s 2009–2010 and 2011–2012 cycles, with one row
+per person and no duplicate IDs ([National Center for Health Statistics
+2011](#ref-NHANES2009), [2015](#ref-NHANES2011)). This is a teaching
+extract, not the original CDC research files or the package’s resampled
+`NHANES` dataset. Variable details are in the [package
+manual](https://cran.r-project.org/web/packages/NHANES/NHANES.pdf).
 
-| Variable | Role and coding |
+| Variable | Use in this analysis |
 |:---|:---|
-| `BMI` | Exposure, kg/m²; divided by 5 in regression |
-| `BPSysAve` | Outcome, combined systolic blood pressure reading, mmHg |
-| `Age` | Continuous years; ages 80+ are recorded as 80 |
-| `Sex`, `Race1`, `Education` | Categorical covariates; retain the extract’s categories |
+| `BMI` | BMI in kg/m²; divided by 5 in the model |
+| `BPSysAve` | Systolic blood pressure in mmHg |
+| `Age` | Age in years, capped at 80 |
+| `Sex`, `Race1`, `Education` | Categorical adjustment variables |
 | `Poverty` | Family income-to-poverty ratio, capped at 5 |
-| `SurveyYr` | Categorical survey cycle |
-| `WTMEC2YR`, `SDMVSTRA`, `SDMVPSU` | Examination weights, strata, and primary sampling units |
+| `SurveyYr` | Survey cycle |
+| `WTMEC2YR`, `SDMVSTRA`, `SDMVPSU` | Examination weights, strata, and sampling units |
 
-`Race1` provides categories available in both cycles; `Race3` is not
-available in 2009–2010. Race/ethnicity is used as a demographic
-adjustment variable, not as a biological explanation. BMI, blood
-pressure, age, and income remain on their recorded scales; extreme
-observations are not removed simply for being large.
+I used `Race1` because it is available in both cycles, as a demographic
+adjustment rather than a biological explanation.
 
-## Selection and missing values
+## Selecting participants
+
+I kept adults aged 40 or older with valid survey information and
+complete model variables. The tables show the exclusions and missing
+values.
 
 Code
 
@@ -93,17 +85,16 @@ missing_summary(x[x$adult, ], c("BMI", "BPSysAve", "Age", "Sex", "Race1", "Educa
 
 Missingness among all participants aged 40 or older.
 
-The main analysis uses complete cases without imputation. The survey
-design is created from all participants with positive examination
-weights before subsetting adults and complete cases. Thus, people
-outside the analysis domain remain represented in the design’s variance
-calculations. Examination weights are divided by two when pooling the
-two cycles, following CDC guidance ([National Center for Health
-Statistics, n.d.](#ref-NHANESweights)). Weights account for the survey
-design and examination nonresponse, but do not automatically correct
-missing individual variables.
+I used complete cases without imputation. I created the survey design
+before selecting the adult subgroup. To combine the cycles, I divided
+the two-year examination weights by two ([National Center for Health
+Statistics, n.d.](#ref-NHANESweights)). These weights account for the
+sampling design, but do not fix missing values.
 
 ## Descriptive statistics
+
+Means, standard deviations, and percentages below use survey weights.
+Counts and ranges are unweighted.
 
 Code
 
@@ -174,15 +165,13 @@ Figure 1: Observed BMI and systolic blood pressure among complete cases.
 Points are unweighted observations; this plot is descriptive, not an
 adjusted regression estimate.
 
-## Adjusted analysis
+## BMI and blood pressure
 
-I fit survey-weighted linear regression with
-[`survey::svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html)
-([Lumley 2024](#ref-surveyPackage)). The model includes BMI per 5 units,
-linear age and poverty ratio, and categorical sex, race/ethnicity,
-education, and cycle. These adjustments follow the proposal. The
-confidence interval uses the design-based standard error and a t
-reference distribution with the model’s 20 residual degrees of freedom.
+I used survey-weighted linear regression, adjusting for age, sex,
+race/ethnicity, education, income-to-poverty ratio, and cycle ([Lumley
+2024](#ref-surveyPackage)). BMI, age, and income were continuous.
+Confidence intervals use survey-based standard errors and a t
+distribution with 20 residual degrees of freedom.
 
 Code
 
@@ -200,16 +189,15 @@ knitr::kable(data.frame(
 |:-------------------|-----:|----------------:|-----------:|-----------:|
 | 5 kg/m² higher BMI | 6392 |           0.736 |      0.373 |        1.1 |
 
-The interval excludes zero, but the estimated difference is small
-compared with the variation in individual blood pressure. Medication
-use, diet, and other unmeasured factors could affect the association.
+A 5-unit higher BMI was associated with 0.74 mmHg higher systolic blood
+pressure. The confidence interval excludes zero, but the difference is
+small relative to the variation between participants.
 
-## Sensitivity analyses and diagnostics
+## Checking the result
 
-To assess missing income, I first omit poverty from the model in the
-same complete cases, then fit that model in the larger sample that has
-all other variables. This separates a change in adjustment from a change
-in sample.
+I removed income from the model, first using the same participants and
+then adding those with missing income but complete data on the other
+variables.
 
 Code
 
@@ -233,12 +221,9 @@ knitr::kable(sens, digits = 3, row.names = FALSE)
 | Same sample, without income     | 6392 |      0.752 |      0.384 |      1.119 |
 | Expanded sample, without income | 7048 |      0.934 |      0.497 |      1.371 |
 
-The estimates remain positive, but the expanded sample gives a somewhat
-larger estimate. This does not remove selection bias or replace an
-analysis of the missing-data mechanism.
-
-As an additional diagnostic, I add a quadratic BMI term. This was not
-the primary model specified in the proposal.
+The estimates stayed positive, but including participants with missing
+income gave a larger estimate. I also added a squared BMI term to check
+for a curved relationship.
 
 Code
 
@@ -254,9 +239,9 @@ shape_test
         Education + Poverty + SurveyYr, design = primary)
     F =  0.00691054  on  1  and  19  df: p= 0.93462 
 
-The quadratic term’s Wald-test p-value is 0.935, giving little evidence
-for this particular departure from linearity. It does not establish that
-the entire model is correctly specified.
+The squared term was not significant (p = 0.935). This supports keeping
+the simpler model, although it does not rule out other model problems.
+The residual plot is shown below.
 
 Code
 
@@ -272,27 +257,22 @@ ggplot(data.frame(fitted = fitted(fit), residual = residuals(fit, type = "respon
 Figure 2: Residuals against fitted systolic pressure. The red line marks
 zero.
 
-## Limitations and conclusion
+## Discussion
 
-The analysis is cross-sectional and cannot establish temporal order or a
-causal effect. Complete-case selection may change the represented
-population; weights do not solve item missingness. Age and poverty are
-top-coded, age is modeled linearly, and the educational extract does not
-include all relevant confounders or treatment information. The findings
-describe these historical cycles and should not be presented as current
-population estimates.
+Higher BMI was associated with slightly higher systolic blood pressure.
+The association remained positive when I changed how income was handled.
 
-Within these limits, higher BMI was associated with slightly higher
-systolic pressure. The direction was consistent in the income
-sensitivity analyses.
+This does not show causation, since both variables were measured in the
+same survey. Excluding people with missing data could bias the results.
+Medication use and diet were not included, and age and income were
+capped and modeled linearly. These older data were also adapted for
+teaching, so the estimates should not be treated as current population
+estimates.
 
-## Reproducibility
+## R session
 
-The preparation and missingness functions are documented on the
-package’s Reference page. Code is available in the expandable blocks
-above. The submitted
-[proposal](https://xintongxu04.github.io/finalproject/articles/proposal.md)
-is unchanged.
+Code is available in the expandable blocks, and preparation functions
+are documented on the Reference page.
 
 Code
 

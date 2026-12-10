@@ -1,19 +1,16 @@
 # finalproject
 
-This BST260 final project studies BMI and blood pressure, and differences in
-the size of reported foodborne outbreaks. The two analyses use separate public
-health datasets.
+For my BST260 final project, I used two datasets from class to study BMI and
+blood pressure, and the size of reported foodborne outbreaks.
 
 ## Objectives
 
-- **BMI and blood pressure:** Use `NHANESraw` (2009–2012) to examine the
-  association between BMI and average systolic blood pressure among adults
-  aged 40 and older. Survey-weighted linear regression estimates the
-  adjusted difference in blood pressure per 5-unit increase in BMI.
-- **Foodborne outbreak setting and size:** Use the foodborne records in the
-  bundled CDC `waterborne` dataset (2009–2023) to compare reported illness
-  counts between restaurant and private-home food-preparation settings.
-  Quasi-Poisson regression adjusts for year, season, and state.
+- **BMI and blood pressure:** Among adults aged 40 and older, is higher BMI
+  associated with higher systolic blood pressure? I used `NHANESraw`
+  (2009–2012) and survey-weighted linear regression.
+- **Foodborne outbreaks:** Do reported outbreak sizes differ between restaurants
+  and private homes? I used foodborne records from the CDC `waterborne`
+  dataset (2009–2023) and quasi-Poisson regression.
 
 ## Findings
 
@@ -25,12 +22,11 @@ health datasets.
   difference in the primary analysis. Results were sensitive to excluding the
   largest outbreaks, and etiology missingness differed by setting.
 
-These are observational associations. The NHANES package provides an educational
-extract of historical cross-sectional data, and complete-case selection may
-introduce bias. Outbreak reporting is incomplete, and the data do not include
-the number of people exposed, so outbreak size cannot establish individual
-illness risk. Each analysis vignette includes provenance, methods, descriptive
-statistics, diagnostics, sensitivity analyses, and limitations.
+The NHANES analysis shows an association, not a causal effect. It uses older
+data adapted for teaching and excludes participants with missing values.
+The outbreak data rely on incomplete reporting and do not include the number
+of people exposed, so they cannot tell us which setting is safer. The two
+reports below explain the data, methods, results, and limitations.
 
 ## Project materials
 

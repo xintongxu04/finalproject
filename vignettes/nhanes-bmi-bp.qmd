@@ -45,8 +45,7 @@ I used NHANES data from 2009–2012 to study whether higher BMI was associated
 with higher systolic blood pressure among adults aged 40 and older. Among
 `r nrow(d)` participants with complete data, a 5-unit higher BMI was associated
 with `r fmt(effect)` mmHg higher blood pressure (95% CI: `r fmt(ci[1])` to
-`r fmt(ci[2])`) after adjustment. The association was positive but small, and
-the cross-sectional data cannot establish cause and effect.
+`r fmt(ci[2])`) after adjustment. The association was small and positive.
 
 ## Data
 
@@ -57,9 +56,8 @@ as a continuous outcome.
 I used `NHANESraw` from the `NHANES` R package, version
 `r as.character(packageVersion("NHANES"))`, accessed December 8, 2026
 [@NHANESpackage]. It contains `r nrow(x)` participants from the CDC's
-2009–2010 and 2011–2012 cycles, with one row per person and no duplicate IDs
-[@NHANES2009; @NHANES2011]. This is a teaching extract, not the original CDC
-research files or the package's resampled `NHANES` dataset. Variable details
+2009–2010 and 2011–2012 cycles, with one row per person
+[@NHANES2009; @NHANES2011]. The data are provided as a teaching extract. Variable details
 are in the [package manual](https://cran.r-project.org/web/packages/NHANES/NHANES.pdf).
 
 | Variable | Use in this analysis |
@@ -72,8 +70,7 @@ are in the [package manual](https://cran.r-project.org/web/packages/NHANES/NHANE
 | `SurveyYr` | Survey cycle |
 | `WTMEC2YR`, `SDMVSTRA`, `SDMVPSU` | Examination weights, strata, and sampling units |
 
-I used `Race1` because it is available in both cycles, as a demographic
-adjustment rather than a biological explanation.
+I used `Race1` to adjust for race/ethnicity because it is available in both cycles.
 
 ## Selecting participants
 
@@ -93,10 +90,9 @@ missing_summary(x[x$adult, ], c("BMI", "BPSysAve", "Age", "Sex", "Race1", "Educa
   knitr::kable(caption = "Missingness among all participants aged 40 or older.")
 ```
 
-I used complete cases without imputation. I created the survey design before
+I used complete cases. I created the survey design before
 selecting the adult subgroup. To combine the cycles, I divided the two-year
-examination weights by two [@NHANESweights]. These weights account for the
-sampling design, but do not fix missing values.
+examination weights by two [@NHANESweights]. These weights account for the sampling design.
 
 ## Descriptive statistics
 
@@ -112,7 +108,7 @@ tab <- data.frame(Variable = vars, N = nrow(d),
                   Weighted_mean = as.numeric(coef(means)), Weighted_SD = sds,
                   Minimum = vapply(d[vars], min, numeric(1)), Maximum = vapply(d[vars], max, numeric(1)))
 knitr::kable(tab, digits = 2, row.names = FALSE,
-             caption = "Continuous variables in the complete-case sample. SD describes variation, not uncertainty in the mean.")
+             caption = "Continuous variables in the complete-case sample.")
 ```
 
 ```{r}
@@ -129,7 +125,7 @@ knitr::kable(categorical, digits = 1, row.names = FALSE,
 
 ```{r}
 #| label: fig-bmi-sbp
-#| fig-cap: "Observed BMI and systolic blood pressure among complete cases. Points are unweighted observations; this plot is descriptive, not an adjusted regression estimate."
+#| fig-cap: "BMI and systolic blood pressure among complete cases. Each point represents one participant."
 ggplot(d, aes(BMI, BPSysAve)) +
   geom_point(alpha = 0.12, size = 0.8, color = "#23628a") +
   labs(x = "BMI (kg/m²)", y = "Systolic blood pressure (mmHg)")
@@ -155,8 +151,7 @@ knitr::kable(data.frame(
 ```
 
 A 5-unit higher BMI was associated with `r fmt(effect)` mmHg higher systolic
-blood pressure. The confidence interval excludes zero, but the difference
-is small relative to the variation between participants.
+blood pressure. The confidence interval excludes zero. The estimated difference is small.
 
 ## Checking the result
 
@@ -178,8 +173,8 @@ sens <- do.call(rbind, lapply(names(fits), function(nm) {
 knitr::kable(sens, digits = 3, row.names = FALSE)
 ```
 
-The estimates stayed positive, but including participants with missing
-income gave a larger estimate. I also added a squared BMI term to check
+The estimates stayed positive. Including participants with missing income
+gave a larger estimate. I also added a squared BMI term to check
 for a curved relationship.
 
 ```{r}
@@ -190,9 +185,8 @@ shape_test <- regTermTest(quadratic, ~I(BMI5^2))
 shape_test
 ```
 
-The squared term was not significant (p = `r fmt(shape_test$p, 3)`). This
-supports keeping the simpler model, although it does not rule out other
-model problems. The residual plot is shown below.
+The squared term was not statistically significant (p = `r fmt(shape_test$p, 3)`),
+so I kept the linear model. The residual plot is shown below.
 
 ```{r}
 #| label: fig-nhanes-residuals
@@ -208,11 +202,10 @@ ggplot(data.frame(fitted = fitted(fit), residual = residuals(fit, type = "respon
 Higher BMI was associated with slightly higher systolic blood pressure.
 The association remained positive when I changed how income was handled.
 
-This does not show causation, since both variables were measured in the
-same survey. Excluding people with missing data could bias the results.
-Medication use and diet were not included, and age and income were capped
-and modeled linearly. These older data were also adapted for teaching,
-so the estimates should not be treated as current population estimates.
+These results describe a cross-sectional association. The main limitations
+are complete-case selection and limited adjustment for factors such as
+medication use and diet. Age and income were capped and modeled linearly
+in this historical teaching dataset.
 
 ## References
 

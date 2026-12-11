@@ -71,14 +71,14 @@
 
     <section class="level2"><h2 id="abstract">Abstract<a class="anchor" aria-label="anchor" href="#abstract"></a>
 </h2>
-<p>I compared restaurant and private-home foodborne outbreaks using 6763 reported outbreaks from 2009–2023. After adjusting for year, season, and state, the restaurant/home mean illness count ratio was 1.04 (95% CI: 0.90 to 1.20). There was no clear difference in the main analysis, but excluding the largest outbreaks changed the result. Outbreak size alone cannot tell us whether eating at a restaurant is safer than eating at home.</p>
+<p>I compared restaurant and private-home foodborne outbreaks using 6763 reported outbreaks from 2009–2023. After adjusting for year, season, and state, the restaurant/home mean illness count ratio was 1.04 (95% CI: 0.90 to 1.20). The estimated restaurant/home ratio was close to 1. Excluding the largest outbreaks gave a lower average count in restaurants.</p>
 </section><section class="level2"><h2 id="data">Data<a class="anchor" aria-label="anchor" href="#data"></a>
 </h2>
 <p>A CDC report found differences in outbreak size across food-preparation settings <span class="citation" data-cites="DeweyMattia2018">(<a href="#ref-DeweyMattia2018" role="doc-biblioref">Dewey-Mattia et al. 2018</a>)</span>. I examined this comparison over a longer period, focusing on restaurants and homes.</p>
-<p>I used the course template’s <code>waterborne</code> dataset, accessed December 8, 2026. Despite its name, it includes several transmission modes. Its 66713 records come from the CDC National Outbreak Reporting System (NORS), which receives voluntary reports from health departments <span class="citation" data-cites="NORSdata NORSdataset">(<a href="#ref-NORSdata" role="doc-biblioref">Centers for Disease Control and Prevention 2025</a>, <a href="#ref-NORSdataset" role="doc-biblioref">n.d.</a>)</span>. Each record represents one outbreak. For foodborne outbreaks, setting means <strong>where food was prepared</strong>, not necessarily where it was eaten.</p>
+<p>I used the course template’s <code>waterborne</code> dataset, accessed December 8, 2026. It includes several transmission modes. Its 66713 records come from the CDC National Outbreak Reporting System (NORS), which receives voluntary reports from health departments <span class="citation" data-cites="NORSdata NORSdataset">(<a href="#ref-NORSdata" role="doc-biblioref">Centers for Disease Control and Prevention 2025</a>, <a href="#ref-NORSdataset" role="doc-biblioref">n.d.</a>)</span>. Each record represents one outbreak. For foodborne outbreaks, setting means <strong>where food was prepared</strong>.</p>
 <details><summary>
 Source file details
-</summary><p>The <a href="https://data.cdc.gov/Foodborne-Waterborne-and-Related-Diseases/NORS/5xkq-dg7x/about_data" class="external-link">CDC dataset</a> is <code>5xkq-dg7x</code>, with documented endpoint <code>https://data.cdc.gov/api/v3/views/5xkq-dg7x/query.json</code>. The bundled <code>waterborne.rda</code> entered the template in commit <code>8c4dc6a</code> on November 10, 2026. Its original download date was not recorded. Its MD5 is <code>7e8efb51490a532ebe9982fe48d0f970</code>. This version ends in 2023; rendering does not download updated records. IDs are checked for duplicates, and year, month, and illness counts are converted from text to numbers.</p>
+</summary><p>The <a href="https://data.cdc.gov/Foodborne-Waterborne-and-Related-Diseases/NORS/5xkq-dg7x/about_data" class="external-link">CDC dataset</a> is <code>5xkq-dg7x</code>, with documented endpoint <code>https://data.cdc.gov/api/v3/views/5xkq-dg7x/query.json</code>. The bundled <code>waterborne.rda</code> entered the template in commit <code>8c4dc6a</code> on November 10, 2026. Its original download date was not recorded. Its MD5 is <code>7e8efb51490a532ebe9982fe48d0f970</code>. The analysis uses this saved dataset, which ends in 2023. IDs are checked for duplicates, and year, month, and illness counts are converted from text to numbers.</p>
 </details></section><section class="level2"><h2 id="selecting-outbreaks">Selecting outbreaks<a class="anchor" aria-label="anchor" href="#selecting-outbreaks"></a>
 </h2>
 <p>I selected foodborne outbreaks from 2009–2023 in a single US state or DC. Records needed a restaurant or private-home setting, a valid month, and at least two illnesses, following CDC’s outbreak definition. Other, unknown, and mixed settings, multistate outbreaks, and territories were excluded.</p>
@@ -397,7 +397,7 @@ Figure 1: Reported illnesses per outbreak by preparation setting, on a logarith
 </table>
 </div>
 </div>
-<p>The sample covers 51 states/DC. These counts reflect reported outbreaks, rather than all outbreaks that occurred.</p>
+<p>The sample includes reported outbreaks from 51 states/DC.</p>
 <details><summary>
 Counts by state and setting
 </summary><div class="cell">
@@ -672,7 +672,7 @@ Counts by state and setting
 </div>
 </details></section><section class="level2"><h2 id="comparing-outbreak-sizes">Comparing outbreak sizes<a class="anchor" aria-label="anchor" href="#comparing-outbreak-sizes"></a>
 </h2>
-<p>I used quasi-Poisson regression to allow for the large variation in illness counts, adjusting for year, season, and state. The exponentiated restaurant coefficient compares mean counts, not individual illness risk. There is no offset because the number of people exposed is unavailable. Confidence intervals use the estimated dispersion and a t distribution.</p>
+<p>I used quasi-Poisson regression to allow for the large variation in illness counts, adjusting for year, season, and state. The exponentiated restaurant coefficient gives the restaurant/home mean count ratio. I fit the model without an offset because exposure counts are unavailable. Confidence intervals use the estimated dispersion and a t distribution.</p>
 <div class="cell">
 <details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">illnesses</span> <span class="op">~</span> <span class="va">setting_group</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">year</span><span class="op">)</span> <span class="op">+</span> <span class="va">season</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">state</span><span class="op">)</span>,</span>
@@ -845,8 +845,8 @@ Etiology coding
 <p>Restricting to classified causes increased the ratio; adding cause to the model brought it back near 1. Both the selected sample and the adjustment affected the comparison.</p>
 </section><section class="level3"><h3 id="time-period-and-large-outbreaks">Time period and large outbreaks<a class="anchor" aria-label="anchor" href="#time-period-and-large-outbreaks"></a>
 </h3>
-<p>The 2009–2019 estimate was similar to the main result. This check leaves out the pandemic years, when reporting may have changed.</p>
-<p>Excluding counts above the 99th percentile (90 illnesses) gave a ratio of 0.91 (95% CI: 0.84 to 0.99), suggesting smaller outbreaks in restaurants in that restricted sample. I retained large outbreaks in the main analysis, but this difference shows that they matter to the conclusion. The residual plot also shows some outbreaks much larger than predicted.</p>
+<p>The 2009–2019 estimate was similar to the main result. This check uses the period before the pandemic.</p>
+<p>Excluding counts above the 99th percentile (90 illnesses) gave a ratio of 0.91 (95% CI: 0.84 to 0.99), suggesting smaller outbreaks in restaurants in that restricted sample. Large outbreaks remain in the main analysis. Their influence explains the difference between the two estimates. The residual plot also shows some outbreaks much larger than predicted.</p>
 <div class="cell">
 <details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ggplot</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>fitted <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, residual <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"pearson"</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -866,9 +866,8 @@ Figure 2: Pearson residuals against fitted illness counts. Large residuals rema
 </div>
 </section></section><section class="level2"><h2 id="discussion">Discussion<a class="anchor" aria-label="anchor" href="#discussion"></a>
 </h2>
-<p>The main analysis did not show a clear difference in outbreak size between restaurants and homes. However, excluding the largest outbreaks changed the result. Missing cause information also affected the additional analysis.</p>
-<p>Reporting is voluntary. Large outbreaks may be detected more often, and reporting can differ by setting, state, and year. Records may be revised after release <span class="citation" data-cites="NORSdata">(<a href="#ref-NORSdata" role="doc-biblioref">Centers for Disease Control and Prevention 2025</a>)</span>. State and year adjustment cannot account for all these differences. Some groups had few records, and the model assumes independent outbreaks and the same setting ratio across groups.</p>
-<p>The findings apply only to the selected records and settings. Broad cause categories miss differences between specific pathogens. Without the number of meals served or people exposed, I cannot compare an individual’s chance of becoming ill in the two settings.</p>
+<p>The adjusted restaurant/home ratio was close to 1. Excluding the largest outbreaks gave a lower average count in restaurants. Restricting the sample to outbreaks with a classified cause also changed the estimate.</p>
+<p>The main limitations are voluntary reporting, missing cause information, and broad cause categories <span class="citation" data-cites="NORSdata">(<a href="#ref-NORSdata" role="doc-biblioref">Centers for Disease Control and Prevention 2025</a>)</span>. Some state/year groups had few records. The model assumes independent outbreaks and the same setting ratio across groups. The results describe reported outbreak sizes; estimating individual illness risk would require exposure counts.</p>
 </section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <div id="refs" class="references csl-bib-body hanging-indent" role="list">

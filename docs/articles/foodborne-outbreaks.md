@@ -5,10 +5,9 @@
 I compared restaurant and private-home foodborne outbreaks using 6763
 reported outbreaks from 2009–2023. After adjusting for year, season, and
 state, the restaurant/home mean illness count ratio was 1.04 (95% CI:
-0.90 to 1.20). There was no clear difference in the main analysis, but
-excluding the largest outbreaks changed the result. Outbreak size alone
-cannot tell us whether eating at a restaurant is safer than eating at
-home.
+0.90 to 1.20). The estimated restaurant/home ratio was close to 1.
+Excluding the largest outbreaks gave a lower average count in
+restaurants.
 
 ## Data
 
@@ -17,13 +16,12 @@ settings ([Dewey-Mattia et al. 2018](#ref-DeweyMattia2018)). I examined
 this comparison over a longer period, focusing on restaurants and homes.
 
 I used the course template’s `waterborne` dataset, accessed December 8,
-2026. Despite its name, it includes several transmission modes. Its
-66713 records come from the CDC National Outbreak Reporting System
-(NORS), which receives voluntary reports from health departments
-([Centers for Disease Control and Prevention 2025](#ref-NORSdata),
-[n.d.](#ref-NORSdataset)). Each record represents one outbreak. For
-foodborne outbreaks, setting means **where food was prepared**, not
-necessarily where it was eaten.
+2026. It includes several transmission modes. Its 66713 records come
+from the CDC National Outbreak Reporting System (NORS), which receives
+voluntary reports from health departments ([Centers for Disease Control
+and Prevention 2025](#ref-NORSdata), [n.d.](#ref-NORSdataset)). Each
+record represents one outbreak. For foodborne outbreaks, setting means
+**where food was prepared**.
 
 Source file details
 
@@ -33,9 +31,9 @@ is `5xkq-dg7x`, with documented endpoint
 `https://data.cdc.gov/api/v3/views/5xkq-dg7x/query.json`. The bundled
 `waterborne.rda` entered the template in commit `8c4dc6a` on November
 10, 2026. Its original download date was not recorded. Its MD5 is
-`7e8efb51490a532ebe9982fe48d0f970`. This version ends in 2023; rendering
-does not download updated records. IDs are checked for duplicates, and
-year, month, and illness counts are converted from text to numbers.
+`7e8efb51490a532ebe9982fe48d0f970`. The analysis uses this saved
+dataset, which ends in 2023. IDs are checked for duplicates, and year,
+month, and illness counts are converted from text to numbers.
 
 ## Selecting outbreaks
 
@@ -187,8 +185,7 @@ knitr::kable(as.data.frame.matrix(table(d$season, d$setting_group)),
 
 Number of included outbreaks by season and setting.
 
-The sample covers 51 states/DC. These counts reflect reported outbreaks,
-rather than all outbreaks that occurred.
+The sample includes reported outbreaks from 51 states/DC.
 
 Counts by state and setting
 
@@ -256,10 +253,9 @@ knitr::kable(as.data.frame.matrix(table(d$state, d$setting_group)))
 
 I used quasi-Poisson regression to allow for the large variation in
 illness counts, adjusting for year, season, and state. The exponentiated
-restaurant coefficient compares mean counts, not individual illness
-risk. There is no offset because the number of people exposed is
-unavailable. Confidence intervals use the estimated dispersion and a t
-distribution.
+restaurant coefficient gives the restaurant/home mean count ratio. I fit
+the model without an offset because exposure counts are unavailable.
+Confidence intervals use the estimated dispersion and a t distribution.
 
 Code
 
@@ -363,14 +359,14 @@ adjustment affected the comparison.
 
 ### Time period and large outbreaks
 
-The 2009–2019 estimate was similar to the main result. This check leaves
-out the pandemic years, when reporting may have changed.
+The 2009–2019 estimate was similar to the main result. This check uses
+the period before the pandemic.
 
 Excluding counts above the 99th percentile (90 illnesses) gave a ratio
 of 0.91 (95% CI: 0.84 to 0.99), suggesting smaller outbreaks in
-restaurants in that restricted sample. I retained large outbreaks in the
-main analysis, but this difference shows that they matter to the
-conclusion. The residual plot also shows some outbreaks much larger than
+restaurants in that restricted sample. Large outbreaks remain in the
+main analysis. Their influence explains the difference between the two
+estimates. The residual plot also shows some outbreaks much larger than
 predicted.
 
 Code
@@ -389,22 +385,16 @@ residuals remain despite adjustment.
 
 ## Discussion
 
-The main analysis did not show a clear difference in outbreak size
-between restaurants and homes. However, excluding the largest outbreaks
-changed the result. Missing cause information also affected the
-additional analysis.
+The adjusted restaurant/home ratio was close to 1. Excluding the largest
+outbreaks gave a lower average count in restaurants. Restricting the
+sample to outbreaks with a classified cause also changed the estimate.
 
-Reporting is voluntary. Large outbreaks may be detected more often, and
-reporting can differ by setting, state, and year. Records may be revised
-after release ([Centers for Disease Control and Prevention
-2025](#ref-NORSdata)). State and year adjustment cannot account for all
-these differences. Some groups had few records, and the model assumes
-independent outbreaks and the same setting ratio across groups.
-
-The findings apply only to the selected records and settings. Broad
-cause categories miss differences between specific pathogens. Without
-the number of meals served or people exposed, I cannot compare an
-individual’s chance of becoming ill in the two settings.
+The main limitations are voluntary reporting, missing cause information,
+and broad cause categories ([Centers for Disease Control and Prevention
+2025](#ref-NORSdata)). Some state/year groups had few records. The model
+assumes independent outbreaks and the same setting ratio across groups.
+The results describe reported outbreak sizes; estimating individual
+illness risk would require exposure counts.
 
 ## References
 

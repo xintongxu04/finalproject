@@ -6,8 +6,7 @@ I used NHANES data from 2009–2012 to study whether higher BMI was
 associated with higher systolic blood pressure among adults aged 40 and
 older. Among 6392 participants with complete data, a 5-unit higher BMI
 was associated with 0.74 mmHg higher blood pressure (95% CI: 0.37 to
-1.10) after adjustment. The association was positive but small, and the
-cross-sectional data cannot establish cause and effect.
+1.10) after adjustment. The association was small and positive.
 
 ## Data
 
@@ -18,10 +17,9 @@ related question using systolic blood pressure as a continuous outcome.
 I used `NHANESraw` from the `NHANES` R package, version 2.1.4, accessed
 December 8, 2026 ([Pruim 2026](#ref-NHANESpackage)). It contains 20293
 participants from the CDC’s 2009–2010 and 2011–2012 cycles, with one row
-per person and no duplicate IDs ([National Center for Health Statistics
-2011](#ref-NHANES2009), [2015](#ref-NHANES2011)). This is a teaching
-extract, not the original CDC research files or the package’s resampled
-`NHANES` dataset. Variable details are in the [package
+per person ([National Center for Health Statistics
+2011](#ref-NHANES2009), [2015](#ref-NHANES2011)). The data are provided
+as a teaching extract. Variable details are in the [package
 manual](https://cran.r-project.org/web/packages/NHANES/NHANES.pdf).
 
 | Variable | Use in this analysis |
@@ -34,8 +32,8 @@ manual](https://cran.r-project.org/web/packages/NHANES/NHANES.pdf).
 | `SurveyYr` | Survey cycle |
 | `WTMEC2YR`, `SDMVSTRA`, `SDMVPSU` | Examination weights, strata, and sampling units |
 
-I used `Race1` because it is available in both cycles, as a demographic
-adjustment rather than a biological explanation.
+I used `Race1` to adjust for race/ethnicity because it is available in
+both cycles.
 
 ## Selecting participants
 
@@ -85,11 +83,11 @@ missing_summary(x[x$adult, ], c("BMI", "BPSysAve", "Age", "Sex", "Race1", "Educa
 
 Missingness among all participants aged 40 or older.
 
-I used complete cases without imputation. I created the survey design
-before selecting the adult subgroup. To combine the cycles, I divided
-the two-year examination weights by two ([National Center for Health
-Statistics, n.d.](#ref-NHANESweights)). These weights account for the
-sampling design, but do not fix missing values.
+I used complete cases. I created the survey design before selecting the
+adult subgroup. To combine the cycles, I divided the two-year
+examination weights by two ([National Center for Health Statistics,
+n.d.](#ref-NHANESweights)). These weights account for the sampling
+design.
 
 ## Descriptive statistics
 
@@ -106,7 +104,7 @@ tab <- data.frame(Variable = vars, N = nrow(d),
                   Weighted_mean = as.numeric(coef(means)), Weighted_SD = sds,
                   Minimum = vapply(d[vars], min, numeric(1)), Maximum = vapply(d[vars], max, numeric(1)))
 knitr::kable(tab, digits = 2, row.names = FALSE,
-             caption = "Continuous variables in the complete-case sample. SD describes variation, not uncertainty in the mean.")
+             caption = "Continuous variables in the complete-case sample.")
 ```
 
 | Variable |    N | Weighted_mean | Weighted_SD | Minimum | Maximum |
@@ -116,8 +114,7 @@ knitr::kable(tab, digits = 2, row.names = FALSE,
 | BPSysAve | 6392 |        124.72 |       18.04 |   78.00 |  233.00 |
 | Poverty  | 6392 |          3.16 |        1.63 |    0.00 |    5.00 |
 
-Continuous variables in the complete-case sample. SD describes
-variation, not uncertainty in the mean.
+Continuous variables in the complete-case sample.
 
 Code
 
@@ -161,9 +158,8 @@ ggplot(d, aes(BMI, BPSysAve)) +
 
 ![](nhanes-bmi-bp_files/figure-html/fig-bmi-sbp-1.png)
 
-Figure 1: Observed BMI and systolic blood pressure among complete cases.
-Points are unweighted observations; this plot is descriptive, not an
-adjusted regression estimate.
+Figure 1: BMI and systolic blood pressure among complete cases. Each
+point represents one participant.
 
 ## BMI and blood pressure
 
@@ -190,8 +186,8 @@ knitr::kable(data.frame(
 | 5 kg/m² higher BMI | 6392 |           0.736 |      0.373 |        1.1 |
 
 A 5-unit higher BMI was associated with 0.74 mmHg higher systolic blood
-pressure. The confidence interval excludes zero, but the difference is
-small relative to the variation between participants.
+pressure. The confidence interval excludes zero. The estimated
+difference is small.
 
 ## Checking the result
 
@@ -221,7 +217,7 @@ knitr::kable(sens, digits = 3, row.names = FALSE)
 | Same sample, without income     | 6392 |      0.752 |      0.384 |      1.119 |
 | Expanded sample, without income | 7048 |      0.934 |      0.497 |      1.371 |
 
-The estimates stayed positive, but including participants with missing
+The estimates stayed positive. Including participants with missing
 income gave a larger estimate. I also added a squared BMI term to check
 for a curved relationship.
 
@@ -239,9 +235,8 @@ shape_test
         Education + Poverty + SurveyYr, design = primary)
     F =  0.00691054  on  1  and  19  df: p= 0.93462 
 
-The squared term was not significant (p = 0.935). This supports keeping
-the simpler model, although it does not rule out other model problems.
-The residual plot is shown below.
+The squared term was not statistically significant (p = 0.935), so I
+kept the linear model. The residual plot is shown below.
 
 Code
 
@@ -262,12 +257,10 @@ zero.
 Higher BMI was associated with slightly higher systolic blood pressure.
 The association remained positive when I changed how income was handled.
 
-This does not show causation, since both variables were measured in the
-same survey. Excluding people with missing data could bias the results.
-Medication use and diet were not included, and age and income were
-capped and modeled linearly. These older data were also adapted for
-teaching, so the estimates should not be treated as current population
-estimates.
+These results describe a cross-sectional association. The main
+limitations are complete-case selection and limited adjustment for
+factors such as medication use and diet. Age and income were capped and
+modeled linearly in this historical teaching dataset.
 
 ## References
 

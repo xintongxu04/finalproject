@@ -18,15 +18,12 @@ blood pressure, and the size of reported foodborne outbreaks.
   was associated with 0.74 mmHg higher systolic pressure (95% CI: 0.37 to 1.10)
   after adjustment. Income sensitivity analyses gave similar positive associations.
 - **Foodborne outbreaks:** Among 6,763 outbreaks, the adjusted restaurant/home
-  mean illness count ratio was 1.04 (95% CI: 0.90 to 1.20). There was no clear
-  difference in the primary analysis. Results were sensitive to excluding the
-  largest outbreaks, and etiology missingness differed by setting.
+  mean illness count ratio was 1.04 (95% CI: 0.90 to 1.20). The estimated
+  ratio was close to 1. Excluding the largest outbreaks gave a lower average
+  count in restaurants.
 
-The NHANES analysis shows an association, not a causal effect. It uses older
-data adapted for teaching and excludes participants with missing values.
-The outbreak data rely on incomplete reporting and do not include the number
-of people exposed, so they cannot tell us which setting is safer. The two
-reports below explain the data, methods, results, and limitations.
+The reports below explain the data, methods, and findings. Each includes a
+short discussion of limitations, including missing data and outbreak reporting.
 
 ## Project materials
 

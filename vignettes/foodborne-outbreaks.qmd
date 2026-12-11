@@ -281,16 +281,6 @@ categories miss differences between specific pathogens. Without the number
 of meals served or people exposed, I cannot compare an individual's chance
 of becoming ill in the two settings.
 
-## R session
-
-Code is available in the expandable blocks, and preparation functions are
-documented on the Reference page.
-
-```{r}
-#| label: session-info
-sessionInfo()
-```
-
 ## References
 
 ::: {#refs}

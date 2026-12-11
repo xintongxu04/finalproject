@@ -214,16 +214,6 @@ Medication use and diet were not included, and age and income were capped
 and modeled linearly. These older data were also adapted for teaching,
 so the estimates should not be treated as current population estimates.
 
-## R session
-
-Code is available in the expandable blocks, and preparation functions are
-documented on the Reference page.
-
-```{r}
-#| label: session-info
-sessionInfo()
-```
-
 ## References
 
 ::: {#refs}
